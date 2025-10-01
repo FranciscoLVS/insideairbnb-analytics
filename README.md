@@ -3,6 +3,6 @@
 # group-template
 Template do Repositório de Grupo
 
-* Aluno1: Nome1
-* Aluno2: Nome2
-* Aluno3: Nome3
+* Aluno1: Carlos Miguel Lopes Silva
+* Aluno2: Francisco Luís Veloso Soares
+* Aluno3: Nuno Francisco Rocha Soares
