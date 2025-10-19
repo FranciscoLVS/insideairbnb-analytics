@@ -10,9 +10,10 @@ Francisco Luís Veloso Soares     (A106882)
 Nuno Francisco Rocha Soares      (A107366)
 
 Link do trabalho:
+
 https://www.figma.com/design/kivSGa3qxdd511ZWJCK9x3/IPM---InsideAirbnb-Analytics?node-id=0-1&t=dCUWp7COK1cOQ0Ts-1
 
-Introdução:
+##Introdução:
 
  O objetivo deste trabalho, na primeira entrega, é conceber e prototipar a interface de um sistema de visualização de dados para a plataforma InsideAirbnb. A aplicação deve permitir que investigadores, gestores públicos e ativistas analisem e interpretem dados sobre listagens (preço, disponibilidade, localização, avaliações) em várias cidades e períodos temporais.
 Nesta 1.ª fase, o nosso grupo desenhou a interface (mockups no Figma), composta por páginas de login, perfis de utilizador, e um painel principal (dashboard) com heatmaps, gráficos temporais, gráficos de barras, tabelas de listagens e filtros/etiquetas para segmentação. Incluímos ainda a opção de exportar dados e visualizar detalhes de cada listagem ou perfil.
@@ -23,7 +24,7 @@ A interface proposta responde às necessidades dos três perfis definidos:
 - António Costa (ativista/estudante): Desenvolvemos gráficos apelativos e simples, como gráficos de barras e circulares sobre o tipo e número de alojamentos. Estes elementos facilitam a comunicação e partilha de informação em redes sociais, em linha com o perfil e os objetivos do utilizador.
  
 
--Análise das guidelines de usabilidade (avaliação heurística):
+Análise das guidelines de usabilidade (avaliação heurística):
 
 1. “Visibility of system status”
 
