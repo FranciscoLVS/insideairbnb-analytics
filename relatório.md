@@ -1,9 +1,10 @@
 InsideAirbnb Analytics - Proposta de interface (1º fase)
 Unidade Curricular: Interface Pessoa-Máquina (IPM)
 Ano letivo: 2025/2026
-Grupo: Carlos Miguel Lopes Silva        (A106792)
-	Francisco Luís Veloso Soares          (A106882)
-	Nuno Francisco Rocha Soares           (A107366)
+Grupo: 
+Carlos Miguel Lopes Silva        (A106792)
+Francisco Luís Veloso Soares     (A106882)
+Nuno Francisco Rocha Soares      (A107366)
 
 Link do trabalho:
 https://www.figma.com/design/kivSGa3qxdd511ZWJCK9x3/IPM---InsideAirbnb-Analytics?node-id=0-1&t=dCUWp7COK1cOQ0Ts-1
@@ -71,4 +72,4 @@ Oportunidade de melhoria: adicionar ícones de ajuda (“?”) junto dos campos 
 
 
 Obs:
-No nosso projeto, todos os botões “Home” e “Back” levam por “default” para o perfil do José, colocamos apenas para mostrar que temos essa opção e para implementar mais tarde. Poderíamos ter implementado variáveis para termos uma página de início para cada usuário.
+No nosso projeto, todos os botões “Home” e “Back” levam por “default” para o perfil do José, colocamos apenas para mostrar que temos essa opção e para implementar mais tarde. Poderíamos ter implementado variáveis para remover frames repetidas que servem apenas para distinguir os usuários, resolvendo o problema referido de voltar ao menu certo.
