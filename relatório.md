@@ -1,6 +1,9 @@
 InsideAirbnb Analytics - Proposta de interface (1º fase)
+
 Unidade Curricular: Interface Pessoa-Máquina (IPM)
+
 Ano letivo: 2025/2026
+
 Grupo: 
 Carlos Miguel Lopes Silva        (A106792)
 Francisco Luís Veloso Soares     (A106882)
