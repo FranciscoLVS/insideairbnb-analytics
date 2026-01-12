@@ -80,6 +80,7 @@ export default {
       this.isOpen = !this.isOpen
     },
     selectCity(city) {
+      console.log('[CitySelector] Emitting city:', city)
       this.$emit('update:modelValue', city)
       this.isOpen = false
     },

@@ -59,15 +59,16 @@
           dropdown-class="right-0"
           active-class="bg-[#D4B5B2] text-gray-900"
           :show-arrow="false"
-          @update:model-value="onCityChange"
         />
       </aside>
 
       <!-- Map Section (takes remaining space) -->
       <div class="flex-1 flex flex-col min-w-0">
-        <div ref="mapContainer" class="flex-1 min-h-[500px] rounded-[15px] overflow-hidden shadow-lg max-[900px]:min-h-[400px] max-[600px]:min-h-[350px] relative">
-          <!-- Loading overlay -->
-          <div v-if="loading" class="absolute inset-0 bg-white/80 flex items-center justify-center z-10">
+        <div class="flex-1 min-h-[500px] rounded-[15px] overflow-hidden shadow-lg max-[900px]:min-h-[400px] max-[600px]:min-h-[350px] relative">
+          <!-- Map container - não colocar elementos reactivos aqui dentro -->
+          <div ref="mapContainer" class="absolute inset-0"></div>
+          <!-- Loading overlay - fora do container do mapa -->
+          <div v-if="loading" class="absolute inset-0 bg-white/80 flex items-center justify-center z-10 pointer-events-none">
             <div class="text-center">
               <div class="inline-block w-8 h-8 border-4 border-[#D4B5B2] border-t-transparent rounded-full animate-spin mb-2"></div>
               <p class="text-gray-600 text-sm">A carregar dados do mapa...</p>
@@ -75,9 +76,9 @@
           </div>
         </div>
         
-        <!-- Map label -->
+        <!-- Map label - completamente separado do mapa -->
         <div class="mt-4 py-3 px-8 bg-white rounded-full border border-gray-200 text-[0.95rem] text-gray-900 shadow-sm text-center self-center">
-          Heatmap {{ formatCityName(selectedCity) }} com mais alojamentos
+          Heatmap de {{ formatCityName(selectedCity) }} com mais alojamentos
         </div>
       </div>
     </main>
@@ -127,6 +128,14 @@ export default {
   beforeUnmount() {
     this.clearPolygons()
     this.map = null
+  },
+  watch: {
+    selectedCity(newVal, oldVal) {
+      console.log('[MapsPage] selectedCity changed:', oldVal, '->', newVal)
+      if (newVal && newVal !== oldVal) {
+        this.onCityChange(newVal)
+      }
+    }
   },
   methods: {
     async loadCities() {
