@@ -132,6 +132,16 @@
                   <p class="text-xs text-gray-500">Distribuição geográfica</p>
                 </div>
               </button>
+              <button 
+                class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-[#D4B5B2] transition-all text-left"
+                @click="goToFAQ"
+              >
+                <span class="text-2xl">❓</span>
+                <div>
+                  <p class="font-medium text-gray-900">FAQ & Suporte</p>
+                  <p class="text-xs text-gray-500">Ajuda e apoio ao utilizador</p>
+                </div>
+              </button>
             </div>
           </div>
 
@@ -191,7 +201,7 @@
 </template>
 
 <script>
-import { logout as authLogout, getCurrentUser } from '@/services/auth.js';
+import { useAuthStore } from '@/stores/auth.js';
 import { discoverCities } from '@/services/cities.js';
 import { getListingsByCity } from '@/services/api.js';
 
@@ -199,7 +209,6 @@ export default {
   name: 'HomePage',
   data() {
     return {
-      user: null,
       stats: {
         totalListings: 0,
         avgPrice: 0,
@@ -212,8 +221,15 @@ export default {
       cityStats: []
     }
   },
+  computed: {
+    authStore() {
+      return useAuthStore();
+    },
+    user() {
+      return this.authStore.currentUser;
+    }
+  },
   async mounted() {
-    this.user = getCurrentUser();
     await this.loadCities();
     await this.loadStats();
   },
@@ -233,7 +249,7 @@ export default {
         console.error('Error loading cities:', error);
         // Fallback
         this.cityStats = [
-          { id: 'porto', name: 'Porto', flag: '🇵🇹', listings: 0, avgPrice: 0 }
+          { id: 'Porto_Portugal', name: 'Porto', flag: '🇵🇹', listings: 0, avgPrice: 0 }
         ];
         this.stats.totalCities = 1;
       }
@@ -328,8 +344,11 @@ export default {
     goToMaps() {
       this.$router.push('/maps');
     },
+    goToFAQ() {
+      this.$router.push('/faq');
+    },
     logout() {
-      authLogout();
+      this.authStore.logout();
       this.$router.push('/');
     }
   }

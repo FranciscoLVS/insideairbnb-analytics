@@ -12,46 +12,31 @@
 
 <script>
 import NavBar from '@/components/NavBar.vue';
-import { isAuthenticated } from '@/services/auth.js';
+import { useAuthStore } from '@/stores/auth.js';
+import { useUIStore } from '@/stores/ui.js';
 
 export default {
   name: 'App',
   components: {
     NavBar
   },
-  data() {
-    return {
-      sidebarOpen: true,
-      authenticated: false
-    }
-  },
   computed: {
     isAuthenticated() {
-      return this.authenticated;
+      const authStore = useAuthStore();
+      return authStore.isAuthenticated;
+    },
+    sidebarOpen() {
+      const uiStore = useUIStore();
+      return uiStore.sidebarOpen;
     }
   },
   mounted() {
-    this.authenticated = isAuthenticated();
-    // Carregar estado do sidebar do localStorage
-    const savedSidebarState = localStorage.getItem('sidebarOpen');
-    if (savedSidebarState !== null) {
-      this.sidebarOpen = savedSidebarState === 'true';
-    }
-    // Escutar eventos do toggle da sidebar
-    window.addEventListener('sidebar-toggle', this.handleSidebarToggle);
-  },
-  beforeUnmount() {
-    window.removeEventListener('sidebar-toggle', this.handleSidebarToggle);
-  },
-  watch: {
-    '$route'() {
-      this.authenticated = isAuthenticated();
-    }
-  },
-  methods: {
-    handleSidebarToggle(event) {
-      this.sidebarOpen = event.detail.open;
-    }
+    // Inicializar stores a partir do localStorage
+    const authStore = useAuthStore();
+    const uiStore = useUIStore();
+    
+    authStore.initFromStorage();
+    uiStore.initFromStorage();
   }
 }
 </script>

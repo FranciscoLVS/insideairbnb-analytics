@@ -103,67 +103,65 @@
           <span class="text-lg">⚠️</span>
           <span>Anomalias</span>
         </router-link>
+        
+        <router-link 
+          to="/faq" 
+          class="flex items-center gap-2 px-4 py-2 text-gray-900 no-underline rounded-lg text-sm transition-all hover:bg-[#C9A9A6] hover:text-white"
+          :class="{ 'bg-[#C9A9A6] !text-white': isActive('/faq') }"
+          title="Perguntas frequentes e suporte"
+        >
+          <span class="text-lg">❓</span>
+          <span>FAQ & Suporte</span>
+        </router-link>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { getCurrentUser, logout, isAuthenticated, getFullUserProfile } from '@/services/auth.js';
+import { useAuthStore } from '@/stores/auth.js';
+import { useUIStore } from '@/stores/ui.js';
 
 export default {
   name: 'NavBar',
   data() {
     return {
-      user: null,
       menuOpen: false,
       showUserMenu: false,
-      sidebarOpen: true,
-      defaultAvatar: '/default-avatar.svg',
-      authenticated: false
+      defaultAvatar: '/default-avatar.svg'
     }
   },
   computed: {
+    authStore() {
+      return useAuthStore();
+    },
+    uiStore() {
+      return useUIStore();
+    },
     isAuthenticated() {
-      return this.authenticated;
+      return this.authStore.isAuthenticated;
+    },
+    user() {
+      return this.authStore.fullProfile;
+    },
+    sidebarOpen() {
+      return this.uiStore.sidebarOpen;
     }
   },
   mounted() {
-    this.authenticated = isAuthenticated();
-    this.loadUserData();
-    // Carregar estado do sidebar do localStorage
-    const savedSidebarState = localStorage.getItem('sidebarOpen');
-    if (savedSidebarState !== null) {
-      this.sidebarOpen = savedSidebarState === 'true';
-    }
     // Fechar menus ao clicar fora
     document.addEventListener('click', this.closeMenus);
-    // Escutar eventos de atualização do utilizador
-    window.addEventListener('user-updated', this.handleUserUpdate);
-    // Emitir evento inicial do estado do sidebar
-    this.emitSidebarState();
   },
   beforeUnmount() {
     document.removeEventListener('click', this.closeMenus);
-    window.removeEventListener('user-updated', this.handleUserUpdate);
   },
   watch: {
     '$route'() {
-      // Atualizar estado de autenticação e user ao mudar de rota
-      this.authenticated = isAuthenticated();
-      this.loadUserData();
       this.menuOpen = false;
       this.showUserMenu = false;
-    },
-    sidebarOpen() {
-      this.emitSidebarState();
     }
   },
   methods: {
-    loadUserData() {
-      // Usar getFullUserProfile para obter dados completos do utilizador
-      this.user = getFullUserProfile();
-    },
     isActive(path) {
       return this.$route.path === path;
     },
@@ -174,11 +172,7 @@ export default {
       this.menuOpen = !this.menuOpen;
     },
     toggleSidebar() {
-      this.sidebarOpen = !this.sidebarOpen;
-      localStorage.setItem('sidebarOpen', this.sidebarOpen);
-    },
-    emitSidebarState() {
-      window.dispatchEvent(new CustomEvent('sidebar-toggle', { detail: { open: this.sidebarOpen } }));
+      this.uiStore.toggleSidebar();
     },
     toggleUserMenu(event) {
       event.stopPropagation();
@@ -189,12 +183,9 @@ export default {
         this.showUserMenu = false;
       }
     },
-    handleUserUpdate() {
-      this.loadUserData();
-    },
     handleLogout() {
       if (confirm('Tem a certeza que deseja terminar a sessão?')) {
-        logout();
+        this.authStore.logout();
         this.$router.push('/');
       }
     }

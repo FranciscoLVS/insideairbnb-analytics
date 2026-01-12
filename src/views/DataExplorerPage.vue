@@ -90,7 +90,7 @@
                   <th class="bg-[#D4B5B2] text-gray-900 font-semibold p-3 text-left border border-gray-200">Preço</th>
                   <th class="bg-[#D4B5B2] text-gray-900 font-semibold p-3 text-left border border-gray-200">Min Noites</th>
                   <th class="bg-[#D4B5B2] text-gray-900 font-semibold p-3 text-left border border-gray-200">Tipo Propriedade</th>
-                  <th class="bg-[#D4B5B2] text-gray-900 font-semibold p-3 text-left border border-gray-200">Avaliação</th>
+                  <th class="bg-[#D4B5B2] text-gray-900 font-semibold p-3 text-left border border-gray-200">Nº Reviews</th>
                 </tr>
               </thead>
               <tbody>
@@ -155,13 +155,24 @@
           <div v-if="excludedIds.size > 0" class="bg-amber-50 border border-amber-200 rounded-[20px] p-4 text-center shadow-sm flex flex-col gap-2 max-[900px]:flex-1 max-[900px]:min-w-[150px]">
             <span class="text-xs text-amber-700">Entradas Excluídas:</span>
             <span class="text-base font-semibold text-amber-800">{{ excludedIds.size }}</span>
-            <button 
-              @click="restoreAllRows"
-              class="text-xs text-amber-600 underline cursor-pointer bg-transparent border-none hover:text-amber-800"
-              aria-label="Restaurar todas as entradas removidas"
-            >
-              Restaurar todas
-            </button>
+            <div class="flex flex-col gap-1">
+              <button 
+                @click="restoreLastRow"
+                class="text-xs text-amber-600 underline cursor-pointer bg-transparent border-none hover:text-amber-800"
+                aria-label="Restaurar última entrada removida"
+                title="Restaurar última entrada"
+              >
+                Restaurar última
+              </button>
+              <button 
+                @click="restoreAllRows"
+                class="text-xs text-amber-600 underline cursor-pointer bg-transparent border-none hover:text-amber-800"
+                aria-label="Restaurar todas as entradas removidas"
+                title="Restaurar todas as entradas"
+              >
+                Restaurar todas
+              </button>
+            </div>
           </div>
 
           <button class="bg-[#C9A9A6] text-white border-none py-3 px-6 rounded-[20px] text-base font-medium cursor-pointer transition-all mt-auto hover:bg-[#C4A3A0] hover:-translate-y-0.5" @click="showExportModal = true">Exportar</button>
@@ -254,6 +265,7 @@ export default {
       showRemoveConfirmation: false,
       pendingRemoveId: null,
       excludedIds: new Set(),
+      excludedHistory: [], // Histórico de IDs removidos (ordem de remoção)
       currentPage: 1,
       itemsPerPage: 10,
       availableCities: [],
@@ -385,7 +397,7 @@ export default {
         this.availableCities = await getAvailableCityIds()
       } catch (error) {
         console.error('Error loading cities:', error)
-        this.availableCities = ['porto', 'lisbon', 'amsterdam', 'albany']
+        this.availableCities = ['Porto_Portugal', 'Lisbon_Portugal', 'Amsterdam_NorthHolland_TheNetherlands', 'albany']
       }
     },
     formatCityName(cityId) {
@@ -444,8 +456,9 @@ export default {
       return types[type] || type || '-'
     },
     formatReviews(count, perMonth) {
-      if (!count) return '0 (0)'
-      return `${count} (${perMonth ? perMonth.toFixed(1) : '0'})`
+      if (!count) return '0'
+      const perMonthStr = perMonth ? `${perMonth.toFixed(1)}/mês` : ''
+      return `${count}${perMonthStr ? ' (' + perMonthStr + ')' : ''}`
     },
     getListingUrl(id) {
       return `https://www.airbnb.com/rooms/${id}`
@@ -551,14 +564,26 @@ export default {
     executeRemoveRow() {
       if (this.pendingRemoveId !== null) {
         this.excludedIds.add(this.pendingRemoveId)
+        this.excludedHistory.push(this.pendingRemoveId) // Adicionar ao histórico
         // Force reactivity by creating a new Set
         this.excludedIds = new Set(this.excludedIds)
       }
       this.pendingRemoveId = null
       this.showRemoveConfirmation = false
     },
+    restoreLastRow() {
+      if (this.excludedHistory.length > 0) {
+        // Remover o último ID do histórico
+        const lastId = this.excludedHistory.pop()
+        // Remover do Set de excludedIds
+        this.excludedIds.delete(lastId)
+        // Force reactivity
+        this.excludedIds = new Set(this.excludedIds)
+      }
+    },
     restoreAllRows() {
       this.excludedIds = new Set()
+      this.excludedHistory = []
     }
   }
 }

@@ -137,7 +137,7 @@
 </template>
 
 <script>
-import { login } from '@/services/auth.js';
+import { useAuthStore } from '@/stores/auth.js';
 
 export default {
   name: 'LoginPage',
@@ -156,6 +156,11 @@ export default {
         password: ''
       },
       attemptCount: 0
+    }
+  },
+  computed: {
+    authStore() {
+      return useAuthStore();
     }
   },
   methods: {
@@ -225,7 +230,7 @@ export default {
       this.attemptCount++;
       
       try {
-        const result = await login(this.username, this.password);
+        const result = await this.authStore.login(this.username, this.password);
         
         if (result.success) {
           this.success = `Bem-vindo de volta, ${result.user.name}!`;

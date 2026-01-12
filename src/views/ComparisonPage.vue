@@ -220,10 +220,10 @@ export default {
       } catch (error) {
         console.error('Error loading cities:', error)
         this.availableCities = [
-          { id: 'porto', name: 'Porto', flag: '🇵🇹' },
-          { id: 'lisbon', name: 'Lisboa', flag: '🇵🇹' }
+          { id: 'Porto_Portugal', name: 'Porto', flag: '🇵🇹' },
+          { id: 'Lisbon_Portugal', name: 'Lisboa', flag: '🇵🇹' }
         ]
-        this.selectedCities = ['porto', 'lisbon']
+        this.selectedCities = ['Porto_Portugal', 'Lisbon_Portugal']
       }
     },
     toggleCity(cityId) {

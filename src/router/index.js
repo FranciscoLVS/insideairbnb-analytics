@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth.js'
 import LandingPage from '../views/LandingPage.vue'
 import LoginPage from '../views/LoginPage.vue'
 import SignupPage from '../views/SignupPage.vue'
@@ -10,6 +11,7 @@ import MapsPage from '../views/MapsPage.vue'
 import GraphsPage from '../views/GraphsPage.vue'
 import AnomaliesPage from '../views/AnomaliesPage.vue'
 import ComparisonPage from '../views/ComparisonPage.vue'
+import FAQPage from '../views/FAQPage.vue'
 
 const routes = [
     {
@@ -74,6 +76,12 @@ const routes = [
         name: 'Comparison',
         component: ComparisonPage,
         meta: { requiresAuth: true }
+    },
+    {
+        path: '/faq',
+        name: 'FAQ',
+        component: FAQPage,
+        meta: { requiresAuth: true }
     }
 ]
 
@@ -84,26 +92,14 @@ const router = createRouter({
 
 // Navigation guard para verificar autenticação
 router.beforeEach((to, from, next) => {
-    // Importar dinamicamente para evitar problemas de circular dependency
-    const sessionData = localStorage.getItem('auth_session')
-    let isAuthenticated = false
+    const authStore = useAuthStore()
 
-    if (sessionData) {
-        try {
-            const session = JSON.parse(sessionData)
-            // Verificar se a sessão não expirou
-            if (session.expiresAt && new Date(session.expiresAt) > new Date()) {
-                isAuthenticated = true
-            } else {
-                // Limpar sessão expirada
-                localStorage.removeItem('auth_session')
-                localStorage.removeItem('auth_user')
-                localStorage.removeItem('user')
-            }
-        } catch (e) {
-            isAuthenticated = false
-        }
+    // Inicializar store a partir do localStorage (caso ainda não tenha sido feito)
+    if (!authStore.user) {
+        authStore.initFromStorage()
     }
+
+    const isAuthenticated = authStore.isAuthenticated
 
     if (to.meta.requiresAuth && !isAuthenticated) {
         next('/login')

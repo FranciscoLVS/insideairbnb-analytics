@@ -114,8 +114,8 @@ export default {
       } catch (error) {
         console.error('Error loading cities:', error)
         // Fallback
-        this.availableCities = ['porto', 'lisbon', 'amsterdam', 'albany']
-        this.selectedCity = 'porto'
+        this.availableCities = ['Porto_Portugal', 'Lisbon_Portugal', 'Amsterdam_NorthHolland_TheNetherlands', 'albany']
+        this.selectedCity = 'Porto_Portugal'
       }
     },
     // Mapeamento de IDs do json-server para nomes de pastas no dataset

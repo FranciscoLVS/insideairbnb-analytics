@@ -239,14 +239,12 @@
 </template>
 
 <script>
-import { getCurrentUser, getSession, logout, updateCurrentUser, saveUserProfile, getFullUserProfile } from '@/services/auth.js';
+import { useAuthStore } from '@/stores/auth.js';
 
 export default {
   name: 'ProfilePage',
   data() {
     return {
-      user: null,
-      session: null,
       defaultAvatar: '/default-avatar.svg',
       showEditModal: false,
       saving: false,
@@ -277,6 +275,15 @@ export default {
     }
   },
   computed: {
+    authStore() {
+      return useAuthStore();
+    },
+    user() {
+      return this.authStore.currentUser;
+    },
+    session() {
+      return this.authStore.session;
+    },
     isProfileEmpty() {
       return !this.profile.professionalContext && 
              !this.profile.aboutMe && 
@@ -288,16 +295,13 @@ export default {
   },
   methods: {
     loadUserData() {
-      this.user = getCurrentUser();
-      this.session = getSession();
-      
       if (!this.user) {
         this.$router.push('/login');
         return;
       }
       
-      // Carregar perfil completo usando o serviço centralizado
-      const fullProfile = getFullUserProfile();
+      // Carregar perfil completo usando a store
+      const fullProfile = this.authStore.fullProfile;
       if (fullProfile) {
         this.profile = {
           name: fullProfile.name || '',
@@ -421,8 +425,8 @@ export default {
           aboutMe: this.editForm.aboutMe
         };
         
-        // Usar o serviço centralizado para guardar o perfil
-        saveUserProfile(this.profile);
+        // Usar a store para guardar o perfil
+        this.authStore.saveProfile(this.profile);
         
         // Simular delay de API
         await new Promise(resolve => setTimeout(resolve, 500));
@@ -443,7 +447,7 @@ export default {
     },
     handleLogout() {
       if (confirm('Tem a certeza que deseja terminar a sessão?')) {
-        logout();
+        this.authStore.logout();
         this.$router.push('/');
       }
     },
@@ -483,8 +487,8 @@ export default {
         reader.onload = (e) => {
           this.profile.avatar = e.target.result;
           
-          // Usar serviço centralizado para guardar o perfil com o novo avatar
-          saveUserProfile(this.profile);
+          // Usar a store para guardar o perfil com o novo avatar
+          this.authStore.saveProfile(this.profile);
           
           // Mostrar toast de sucesso
           this.showToast('image');

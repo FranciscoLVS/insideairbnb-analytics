@@ -203,7 +203,7 @@
 </template>
 
 <script>
-import { register } from '@/services/auth.js';
+import { useAuthStore } from '@/stores/auth.js';
 
 export default {
   name: 'SignupPage',
@@ -228,6 +228,9 @@ export default {
     }
   },
   computed: {
+    authStore() {
+      return useAuthStore();
+    },
     passwordStrength() {
       let strength = 0;
       if (this.password.length >= 6) strength++;
@@ -363,7 +366,7 @@ export default {
       this.loading = true;
       
       try {
-        const result = await register({
+        const result = await this.authStore.register({
           name: this.name,
           email: this.email,
           password: this.password

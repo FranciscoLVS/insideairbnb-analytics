@@ -12,9 +12,38 @@ let citiesCache = null;
 
 /**
  * Mapeamento de IDs do json-server para metadados visuais
- * Os IDs no db.json são: lisbon, porto, amsterdam, albany
+ * Os IDs no db.json são: Porto_Portugal, Lisbon_Portugal, Amsterdam_NorthHolland_TheNetherlands, albany
  */
 const CITY_METADATA = {
+    'Porto_Portugal': {
+        name: 'Porto',
+        country: 'Portugal',
+        flag: '🇵🇹',
+        currency: 'EUR',
+        coordinates: { lat: 41.1579, lng: -8.6291 }
+    },
+    'Lisbon_Portugal': {
+        name: 'Lisboa',
+        country: 'Portugal',
+        flag: '🇵🇹',
+        currency: 'EUR',
+        coordinates: { lat: 38.7223, lng: -9.1393 }
+    },
+    'Amsterdam_NorthHolland_TheNetherlands': {
+        name: 'Amesterdão',
+        country: 'Holanda',
+        flag: '🇳🇱',
+        currency: 'EUR',
+        coordinates: { lat: 52.3676, lng: 4.9041 }
+    },
+    'albany': {
+        name: 'Albany',
+        country: 'EUA',
+        flag: '🇺🇸',
+        currency: 'USD',
+        coordinates: { lat: 42.6526, lng: -73.7562 }
+    },
+    // Fallbacks para IDs antigos (compatibilidade)
     'porto': {
         name: 'Porto',
         country: 'Portugal',
@@ -35,13 +64,6 @@ const CITY_METADATA = {
         flag: '🇳🇱',
         currency: 'EUR',
         coordinates: { lat: 52.3676, lng: 4.9041 }
-    },
-    'albany': {
-        name: 'Albany',
-        country: 'EUA',
-        flag: '🇺🇸',
-        currency: 'USD',
-        coordinates: { lat: 42.6526, lng: -73.7562 }
     }
 };
 
