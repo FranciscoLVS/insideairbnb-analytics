@@ -12,7 +12,7 @@
  */
 
 import { defineStore } from 'pinia'
-import { login as apiLogin, register as apiRegister } from '@/services/api.js'
+import { login as apiLogin, register as apiRegister, updateUser as apiUpdateUser, getUserById } from '@/services/api.js'
 
 // ============================================================================
 // CONSTANTES DE ARMAZENAMENTO
@@ -165,21 +165,30 @@ export const useAuthStore = defineStore('auth', {
         },
 
         /**
-         * Carrega dados adicionais do perfil do utilizador do localStorage.
-         * Cada utilizador tem os seus dados de perfil guardados separadamente.
+         * Carrega dados completos do perfil do utilizador da API (db.json).
+         * Os dados são carregados do servidor para garantir consistência.
          * 
-         * @returns {void}
+         * @returns {Promise<void>}
          */
-        loadProfile() {
+        async loadProfile() {
             if (!this.user) return
             try {
-                const profileKey = `userProfile_${this.user.id}`
-                const savedProfile = localStorage.getItem(profileKey)
-                if (savedProfile) {
-                    this.profile = JSON.parse(savedProfile)
+                // Carregar dados completos do utilizador da API
+                const fullUser = await getUserById(this.user.id)
+                if (fullUser) {
+                    // Extrair dados de perfil (excluindo password)
+                    const { password: _, ...profileData } = fullUser
+                    this.profile = profileData
+                    // Atualizar também o user com os dados mais recentes
+                    this.user = profileData
+                    // Atualizar sessão com dados atualizados
+                    if (this.session) {
+                        this.session.user = profileData
+                        localStorage.setItem(SESSION_KEY, JSON.stringify(this.session))
+                    }
                 }
             } catch (error) {
-                console.error('[AuthStore] Erro ao carregar perfil:', error)
+                console.error('[AuthStore] Erro ao carregar perfil da API:', error)
             }
         },
 
@@ -362,57 +371,81 @@ export const useAuthStore = defineStore('auth', {
 
         /**
          * Guarda o perfil completo do utilizador.
-         * Os dados são persistidos no localStorage com uma chave única por utilizador.
+         * Os dados são persistidos no db.json através da API.
          * 
          * @param {Object} profileData - Dados do perfil a guardar
          * @param {string} [profileData.name] - Nome completo
-         * @param {number} [profileData.age] - Idade
+         * @param {string} [profileData.age] - Idade
          * @param {string} [profileData.occupation] - Ocupação profissional
          * @param {string} [profileData.location] - Localização
          * @param {string} [profileData.education] - Formação académica
-         * @param {string} [profileData.civilStatus] - Estado civil
+         * @param {string} [profileData.familySituation] - Situação familiar
          * @param {string} [profileData.professionalContext] - Contexto profissional
-         * @param {Array<string>} [profileData.skills] - Lista de competências
-         * @param {string} [profileData.aboutMe] - Descrição pessoal
+         * @param {Array<string>} [profileData.technicalSkills] - Lista de competências técnicas
+         * @param {Array<string>} [profileData.needs] - Necessidades
+         * @param {string} [profileData.quote] - Citação
+         * @param {string} [profileData.bio] - Biografia/descrição pessoal
          * @param {string} [profileData.avatar] - URL ou base64 do avatar
-         * @returns {boolean} True se guardado com sucesso
+         * @returns {Promise<boolean>} True se guardado com sucesso
          */
-        saveProfile(profileData) {
+        async saveProfile(profileData) {
             if (!this.user) return false
 
-            this.profile = profileData
-
-            // Guardar perfil no localStorage com chave única por utilizador
-            const profileKey = `userProfile_${this.user.id}`
-            
             try {
-                localStorage.setItem(profileKey, JSON.stringify(profileData))
-            } catch (e) {
-                // Se exceder quota, tentar guardar sem avatar
-                if (e.name === 'QuotaExceededError' || e.code === 22) {
-                    console.warn('[AuthStore] localStorage quota excedida, guardando sem avatar')
-                    const profileWithoutAvatar = { ...profileData, avatar: '' }
-                    try {
-                        localStorage.setItem(profileKey, JSON.stringify(profileWithoutAvatar))
-                    } catch (e2) {
-                        console.error('[AuthStore] Falha ao guardar perfil:', e2)
-                        return false
+                // Guardar na API (db.json)
+                const result = await apiUpdateUser(this.user.id, profileData)
+                
+                if (result.success) {
+                    // Atualizar estado local
+                    this.profile = { ...this.profile, ...profileData }
+                    this.user = { ...this.user, ...profileData }
+                    
+                    // Atualizar sessão persistida (apenas para manter a sessão ativa)
+                    if (this.session) {
+                        this.session.user = this.user
+                        localStorage.setItem(SESSION_KEY, JSON.stringify(this.session))
                     }
+                    
+                    console.log('[AuthStore] Perfil guardado com sucesso na API')
+                    return true
                 } else {
-                    console.error('[AuthStore] Erro ao guardar perfil:', e)
+                    console.error('[AuthStore] Erro ao guardar perfil na API:', result.message)
                     return false
                 }
+            } catch (error) {
+                console.error('[AuthStore] Erro ao guardar perfil:', error)
+                return false
             }
+        },
 
-            // Atualizar dados básicos do utilizador (nome e avatar)
-            if (profileData.name || profileData.avatar) {
-                this.updateUser({
-                    name: profileData.name || this.user.name,
-                    avatar: profileData.avatar || this.user.avatar
-                })
+        /**
+         * Atualiza campos específicos do utilizador na API.
+         * 
+         * @param {Object} updates - Campos a atualizar
+         * @returns {Promise<boolean>} True se atualização foi bem sucedida
+         */
+        async updateUserInAPI(updates) {
+            if (!this.user) return false
+
+            try {
+                const result = await apiUpdateUser(this.user.id, updates)
+                
+                if (result.success) {
+                    this.user = { ...this.user, ...updates }
+                    this.profile = { ...this.profile, ...updates }
+                    
+                    if (this.session) {
+                        this.session.user = this.user
+                        localStorage.setItem(SESSION_KEY, JSON.stringify(this.session))
+                    }
+                    
+                    return true
+                }
+                return false
+            } catch (error) {
+                console.error('[AuthStore] Erro ao atualizar utilizador na API:', error)
+                return false
             }
-
-            return true
         }
     }
 })

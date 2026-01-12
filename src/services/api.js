@@ -384,10 +384,21 @@ export async function register(userData) {
         return id > max ? id : max;
     }, 0);
 
-    // Criar novo utilizador
+    // Criar novo utilizador com todos os campos de perfil
     const newUser = {
         ...userData,
-        id: String(maxId + 1)
+        id: String(maxId + 1),
+        avatar: userData.avatar || null,
+        age: userData.age || null,
+        occupation: userData.occupation || null,
+        education: userData.education || null,
+        location: userData.location || null,
+        familySituation: userData.familySituation || null,
+        professionalContext: userData.professionalContext || null,
+        technicalSkills: userData.technicalSkills || null,
+        needs: userData.needs || null,
+        quote: userData.quote || null,
+        bio: userData.bio || null
     };
 
     const created = await fetchAPI('/users', {
@@ -397,6 +408,37 @@ export async function register(userData) {
 
     const { password: _, ...userWithoutPassword } = created;
     return { success: true, user: userWithoutPassword };
+}
+
+/**
+ * Atualizar dados de um utilizador existente
+ * @param {string} userId - ID do utilizador
+ * @param {Object} userData - Dados a atualizar
+ * @returns {Promise<{success: boolean, user?: Object, message?: string}>}
+ */
+export async function updateUser(userId, userData) {
+    try {
+        // Usar PATCH para atualização parcial
+        const updated = await fetchAPI(`/users/${userId}`, {
+            method: 'PATCH',
+            body: JSON.stringify(userData)
+        });
+
+        const { password: _, ...userWithoutPassword } = updated;
+        return { success: true, user: userWithoutPassword };
+    } catch (error) {
+        console.error('[API] Erro ao atualizar utilizador:', error);
+        return { success: false, message: 'Erro ao atualizar dados do utilizador' };
+    }
+}
+
+/**
+ * Obter dados completos de um utilizador por ID
+ * @param {string} userId - ID do utilizador
+ * @returns {Promise<Object>} Dados do utilizador
+ */
+export async function getUserById(userId) {
+    return fetchAPI(`/users/${userId}`);
 }
 
 // ==================== FAVORITES ====================
@@ -558,8 +600,10 @@ export default {
 
     // Users
     getUsers,
+    getUserById,
     login,
     register,
+    updateUser,
 
     // Favorites
     getFavorites,

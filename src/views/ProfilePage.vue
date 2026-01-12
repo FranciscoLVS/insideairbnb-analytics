@@ -322,17 +322,22 @@ export default {
       // Carregar perfil completo usando a store
       const fullProfile = this.authStore.fullProfile;
       if (fullProfile) {
+        // Mapear campos do db.json para campos do frontend
+        // db.json usa: technicalSkills, familySituation, bio, quote, needs
+        // frontend usa: skills, civilStatus, aboutMe
         this.profile = {
           name: fullProfile.name || '',
           age: fullProfile.age || null,
           occupation: fullProfile.occupation || '',
           location: fullProfile.location || '',
           education: fullProfile.education || '',
-          civilStatus: fullProfile.civilStatus || '',
+          civilStatus: fullProfile.familySituation || fullProfile.civilStatus || '',
           professionalContext: fullProfile.professionalContext || '',
-          skills: fullProfile.skills || [],
-          aboutMe: fullProfile.aboutMe || '',
-          avatar: fullProfile.avatar || ''
+          skills: fullProfile.technicalSkills || fullProfile.skills || [],
+          aboutMe: fullProfile.bio || fullProfile.aboutMe || '',
+          avatar: fullProfile.avatar || '',
+          quote: fullProfile.quote || '',
+          needs: fullProfile.needs || []
         };
       }
     },
@@ -440,7 +445,9 @@ export default {
           return;
         }
         
-        // Atualizar perfil local
+        // Mapear campos do frontend para o formato do db.json
+        // frontend usa: skills, civilStatus, aboutMe
+        // db.json usa: technicalSkills, familySituation, bio
         const updatedProfile = {
           ...this.profile,
           name: this.editForm.name,
@@ -448,16 +455,20 @@ export default {
           occupation: this.editForm.occupation,
           location: this.editForm.location,
           education: this.editForm.education,
+          // Guardar nos dois formatos para compatibilidade
           civilStatus: this.editForm.civilStatus,
+          familySituation: this.editForm.civilStatus,
           professionalContext: this.editForm.professionalContext,
           skills: [...this.editForm.skills],
-          aboutMe: this.editForm.aboutMe
+          technicalSkills: [...this.editForm.skills],
+          aboutMe: this.editForm.aboutMe,
+          bio: this.editForm.aboutMe
         };
         
         console.log('[ProfilePage] Saving profile:', updatedProfile);
         
-        // Usar a store para guardar o perfil
-        const saveResult = this.authStore.saveProfile(updatedProfile);
+        // Usar a store para guardar o perfil na API (db.json)
+        const saveResult = await this.authStore.saveProfile(updatedProfile);
         console.log('[ProfilePage] saveProfile result:', saveResult);
         
         if (!saveResult) {
@@ -566,12 +577,12 @@ export default {
         const reader = new FileReader();
         reader.onload = async (e) => {
           try {
-            // Comprimir a imagem para caber no localStorage
+            // Comprimir a imagem para reduzir tamanho
             const compressedAvatar = await this.compressImage(e.target.result, 200, 0.7);
             this.profile.avatar = compressedAvatar;
             
-            // Usar a store para guardar o perfil com o novo avatar
-            this.authStore.saveProfile(this.profile);
+            // Usar a store para guardar o perfil com o novo avatar na API (db.json)
+            await this.authStore.saveProfile(this.profile);
             
             // Mostrar toast de sucesso
             this.showToast('image');
