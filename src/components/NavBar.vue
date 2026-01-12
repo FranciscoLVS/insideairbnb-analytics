@@ -75,8 +75,6 @@
         
         <!-- Secção de Ferramentas de Análise (agrupadas) -->
         <div class="flex items-center gap-1">
-          <span class="text-xs text-gray-600 font-medium mr-1">Análise:</span>
-          
           <!-- Explorar Dados -->
           <router-link 
             to="/data-explorer" 

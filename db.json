@@ -923961,6 +923961,14 @@
       "password": "francisco123",
       "name": "francisco",
       "avatar": null
+    },
+    {
+      "id": "5",
+      "username": "teste",
+      "email": "teste@gmail.com",
+      "password": "teste123",
+      "name": "teste",
+      "avatar": null
     }
   ],
   "reviews": [],

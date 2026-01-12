@@ -34,7 +34,7 @@
                 class="py-3.5 px-6 rounded-full border border-gray-200 bg-white text-gray-900 text-base font-medium cursor-pointer transition-all hover:bg-gray-100 hover:-translate-y-0.5"
                 @click="goToDashboard"
               >
-                Estatísticas
+                Dashboard
               </button>
               <button 
                 class="py-3.5 px-6 rounded-full border-none bg-indigo-600 text-white text-base font-medium cursor-pointer transition-all hover:bg-indigo-700 hover:-translate-y-0.5"
@@ -107,148 +107,9 @@
         </div>
       </div>
 
-      <div class="flex gap-6 max-lg:flex-col">
-        <!-- Ações Rápidas -->
-        <div class="flex-1">
-          <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
-            <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <svg class="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-              Ações Rápidas
-            </h2>
-            <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-              <!-- Encontrar Anomalias -->
-              <button 
-                class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-[#D4B5B2] transition-all text-left"
-                @click="goToAnomalies"
-              >
-                <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <div>
-                  <p class="font-medium text-gray-900">Encontrar Anomalias</p>
-                  <p class="text-xs text-gray-500">Detetar preços e ocupações atípicas</p>
-                </div>
-              </button>
-              
-              <!-- Elementos p/ Regularização -->
-              <button 
-                class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-[#D4B5B2] transition-all text-left"
-                @click="goToRegularization"
-              >
-                <svg class="w-8 h-8 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                </svg>
-                <div>
-                  <p class="font-medium text-gray-900">Elementos p/ Regularização</p>
-                  <p class="text-xs text-gray-500">Listagens com alta ocupação</p>
-                </div>
-              </button>
-              
-              <!-- Comparar Cidades -->
-              <button 
-                class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-[#D4B5B2] transition-all text-left"
-                @click="goToComparison"
-              >
-                <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                <div>
-                  <p class="font-medium text-gray-900">Comparar Cidades</p>
-                  <p class="text-xs text-gray-500">Análise comparativa de métricas</p>
-                </div>
-              </button>
-              
-              <!-- Ver Mapas -->
-              <button 
-                class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-[#D4B5B2] transition-all text-left"
-                @click="goToMaps"
-              >
-                <svg class="w-8 h-8 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-                </svg>
-                <div>
-                  <p class="font-medium text-gray-900">Ver Mapas</p>
-                  <p class="text-xs text-gray-500">Distribuição geográfica</p>
-                </div>
-              </button>
-              
-              <!-- FAQ & Suporte -->
-              <button 
-                class="flex items-center gap-3 p-4 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 hover:border-[#D4B5B2] transition-all text-left"
-                @click="goToFAQ"
-              >
-                <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div>
-                  <p class="font-medium text-gray-900">FAQ & Suporte</p>
-                  <p class="text-xs text-gray-500">Ajuda e apoio ao utilizador</p>
-                </div>
-              </button>
-            </div>
-          </div>
 
-          <!-- Resumo por Cidade -->
-          <div class="bg-white rounded-xl p-6 shadow-sm">
-            <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              Resumo por Cidade
-            </h2>
-            <div class="space-y-3">
-              <div v-for="city in cityStats" :key="city.id" class="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
-                <div class="flex items-center gap-3">
-                  <span class="text-xl">{{ city.flag }}</span>
-                  <div>
-                    <p class="font-medium text-gray-900">{{ city.name }}</p>
-                    <p class="text-xs text-gray-500">{{ city.listings.toLocaleString() }} alojamentos</p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <p class="font-semibold text-gray-900">€{{ city.avgPrice }}</p>
-                  <p class="text-xs text-gray-500">média/noite</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+              
 
-        <!-- Painel lateral - Alertas -->
-        <div class="w-[300px] max-lg:w-full">
-          <div class="bg-gradient-to-br from-red-50 to-orange-50 rounded-xl p-6 border border-red-100">
-            <div class="flex items-center gap-2 mb-3">
-              <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              <h3 class="font-semibold text-gray-900">Alertas Recentes</h3>
-            </div>
-            <div class="space-y-2 mb-4">
-              <div class="text-sm text-gray-700 flex items-start gap-2">
-                <span class="text-red-500">•</span>
-                <span>{{ stats.highOccupancy }} listagens com ocupação >90%</span>
-              </div>
-              <div class="text-sm text-gray-700 flex items-start gap-2">
-                <span class="text-orange-500">•</span>
-                <span>{{ stats.priceOutliers }} preços acima do dobro da média</span>
-              </div>
-              <div class="text-sm text-gray-700 flex items-start gap-2">
-                <span class="text-yellow-600">•</span>
-                <span>{{ stats.highReviews }} com >500 reviews</span>
-              </div>
-            </div>
-            <button 
-              class="w-full py-2 px-4 rounded-lg bg-red-500 text-white text-sm font-medium hover:bg-red-600 transition-colors"
-              @click="goToAnomalies"
-            >
-              Ver Todas as Anomalias
-            </button>
-          </div>
-        </div>
-      </div>
     </main>
   </div>
 </template>

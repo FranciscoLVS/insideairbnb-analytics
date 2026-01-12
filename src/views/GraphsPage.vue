@@ -1,5 +1,17 @@
 <template>
   <div class="min-h-[calc(100vh-60px)] bg-gray-100 flex flex-col">
+    <!-- Botão voltar -->
+    <button 
+      @click="$router.back()" 
+      class="fixed top-20 left-4 z-40 flex items-center gap-2 px-3 py-2 bg-white rounded-full shadow-md hover:shadow-lg transition-all text-gray-700 hover:text-gray-900"
+      title="Voltar"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span class="text-sm font-medium">Voltar</span>
+    </button>
+
     <!-- Main content with carousel -->
     <main class="flex-1 flex items-center p-6 gap-4 relative">
       <!-- Navigation arrows -->
@@ -136,73 +148,9 @@
             </div>
           </div>
         </div>
-
-        <!-- Slide 3: Estatísticas gerais + Comparação entre cidades -->
-        <div class="w-full" v-show="currentSlide === 2">
-          <div class="flex flex-col gap-8 p-4">
-            <!-- Stats cards -->
-            <div class="flex justify-center gap-8 max-[900px]:flex-col max-[900px]:items-center">
-              <div class="bg-gray-100 rounded-[15px] py-8 px-12 text-center min-w-[180px]">
-                <div class="flex justify-center mb-2">
-                  <svg class="w-7 h-7 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                  </svg>
-                </div>
-                <h3 class="text-base font-medium text-gray-500 m-0">AL Ativos</h3>
-                <p class="text-4xl font-bold text-gray-800 my-2">{{ totalAllCities.toLocaleString() }}</p>
-                <p class="text-sm text-gray-400 m-0">últimos 12 meses</p>
-              </div>
-              <div class="bg-gray-100 rounded-[15px] py-8 px-12 text-center min-w-[180px]">
-                <div class="flex justify-center mb-2">
-                  <svg class="w-7 h-7 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                  </svg>
-                </div>
-                <h3 class="text-base font-medium text-gray-500 m-0">Ocupação Média</h3>
-                <p class="text-4xl font-bold text-gray-800 my-2">{{ averageOccupancy }}%</p>
-                <p class="text-sm text-gray-400 m-0">geral nas {{ availableCities.length }} cidades</p>
-              </div>
-              <div class="bg-gray-100 rounded-[15px] py-8 px-12 text-center min-w-[180px]">
-                <div class="flex justify-center mb-2">
-                  <svg class="w-7 h-7 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                </div>
-                <h3 class="text-base font-medium text-gray-500 m-0">Alertas</h3>
-                <p class="text-4xl font-bold text-gray-800 my-2">{{ alerts }}</p>
-                <p class="text-sm text-gray-400 m-0">alojamentos com problemas</p>
-              </div>
-            </div>
-
-            <!-- City comparison table -->
-            <div class="bg-white rounded-[15px] p-6 shadow-sm">
-              <h3 class="text-[1.1rem] font-semibold text-gray-800 m-0 mb-4 text-center">Comparação entre Cidades</h3>
-              <table class="w-full border-collapse">
-                <thead>
-                  <tr>
-                    <th class="p-4 text-center border-b border-gray-100 bg-gray-50 font-semibold text-gray-800">Cidade</th>
-                    <th class="p-4 text-center border-b border-gray-100 bg-gray-50 font-semibold text-gray-800">Total AL</th>
-                    <th class="p-4 text-center border-b border-gray-100 bg-gray-50 font-semibold text-gray-800">Preço Médio</th>
-                    <th class="p-4 text-center border-b border-gray-100 bg-gray-50 font-semibold text-gray-800">Ocupação</th>
-                    <th class="p-4 text-center border-b border-gray-100 bg-gray-50 font-semibold text-gray-800">Reviews</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="city in cityComparison" :key="city.name" class="hover:bg-gray-50">
-                    <td class="p-4 text-center border-b border-gray-100">{{ city.name }}</td>
-                    <td class="p-4 text-center border-b border-gray-100">{{ city.totalListings.toLocaleString() }}</td>
-                    <td class="p-4 text-center border-b border-gray-100">€{{ city.avgPrice }}</td>
-                    <td class="p-4 text-center border-b border-gray-100">{{ city.occupancy }}%</td>
-                    <td class="p-4 text-center border-b border-gray-100">{{ city.totalReviews.toLocaleString() }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <button class="w-10 h-10 rounded-full border-none bg-transparent text-gray-500 text-2xl cursor-pointer flex items-center justify-center transition-all flex-shrink-0 hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed" @click="nextSlide" :disabled="currentSlide === 2">
+      <button class="w-10 h-10 rounded-full border-none bg-transparent text-gray-500 text-2xl cursor-pointer flex items-center justify-center transition-all flex-shrink-0 hover:bg-black/5 disabled:opacity-30 disabled:cursor-not-allowed" @click="nextSlide" :disabled="currentSlide === 1">
         <span>&gt;</span>
       </button>
     </main>
@@ -210,7 +158,7 @@
     <!-- Slide indicators -->
     <div class="flex justify-center gap-2 p-4">
       <span 
-        v-for="i in 3" 
+        v-for="i in 2" 
         :key="i" 
         class="w-2.5 h-2.5 rounded-full bg-gray-300 cursor-pointer transition-all"
         :class="{ 'bg-[#c4a0a5] scale-125': currentSlide === i - 1 }"
@@ -420,7 +368,7 @@ export default {
       if (this.currentSlide > 0) this.currentSlide--
     },
     nextSlide() {
-      if (this.currentSlide < 2) this.currentSlide++
+      if (this.currentSlide < 1) this.currentSlide++
     },
     goBack() {
       this.$router.back()

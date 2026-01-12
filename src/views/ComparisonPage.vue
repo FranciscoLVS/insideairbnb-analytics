@@ -1,5 +1,17 @@
 <template>
   <div class="min-h-[calc(100vh-60px)] bg-gray-100">
+    <!-- Botão voltar -->
+    <button 
+      @click="$router.back()" 
+      class="fixed top-20 left-4 z-40 flex items-center gap-2 px-3 py-2 bg-white rounded-full shadow-md hover:shadow-lg transition-all text-gray-700 hover:text-gray-900"
+      title="Voltar"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span class="text-sm font-medium">Voltar</span>
+    </button>
+
     <!-- Header -->
     <div class="text-center p-6 pb-2">
       <h1 class="text-2xl font-semibold text-gray-900 mb-2">Comparação entre Cidades</h1>
