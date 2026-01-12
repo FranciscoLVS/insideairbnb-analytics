@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+/* Custom Tailwind theme configuration */
+@theme {
+    /* Primary colors */
+    --color-primary: #4F46E5;
+    --color-primary-dark: #4338CA;
+
+    /* Accent colors (Airbnb style pink/salmon) */
+    --color-accent: #CFA0A0;
+    --color-accent-light: #C4A3A0;
+
+    /* Background colors */
+    --color-bg-primary: #D4B5B2;
+    --color-bg-light: #F5F5F5;
+    --color-bg-white: #FFFFFF;
+    --color-bg-hover: #F0F0F0;
+    --color-bg-input: #F7F7F7;
+
+    /* Text colors */
+    --color-text-primary: #1A1A1A;
+    --color-text-secondary: #1A1A1A;
+    --color-text-muted: #9A9A9A;
+
+    /* Border colors */
+    --color-border: #E5E5E5;
+}
+
+/* Base layer - reset and base styles */
+@layer base {
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html {
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        line-height: 1.5;
+        color: var(--color-text-primary);
+        background-color: var(--color-bg-light);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    a {
+        color: var(--color-primary);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    a:hover {
+        color: var(--color-primary-dark);
+    }
+
+    button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+    }
+
+    input,
+    textarea,
+    select {
+        font-family: inherit;
+        font-size: 1rem;
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    ul,
+    ol {
+        list-style: none;
+    }
+}
+
+/* Component layer - reusable component classes */
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-all duration-200;
+    }
+
+    .btn-primary {
+        @apply bg-primary text-white hover:bg-primary-dark;
+    }
+
+    .btn-secondary {
+        @apply bg-white text-text-primary border border-border hover:bg-bg-hover;
+    }
+
+    .btn-accent {
+        @apply bg-accent text-white hover:bg-accent-light;
+    }
+
+    .card {
+        @apply bg-white rounded-2xl p-6 shadow-md;
+    }
+
+    .input {
+        @apply w-full px-4 py-3 bg-bg-input border border-border rounded-xl text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-200;
+    }
+
+    .label {
+        @apply block text-sm font-medium text-text-secondary mb-1;
+    }
+}
+
+/* Utility animations for better UX */
+@layer utilities {
+
+    /* Fade transition */
+    .fade-enter-active,
+    .fade-leave-active {
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .fade-enter-from,
+    .fade-leave-to {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    /* Slide transition */
+    .slide-enter-active,
+    .slide-leave-active {
+        transition: all 0.3s ease;
+    }
+
+    .slide-enter-from,
+    .slide-leave-to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    /* Shake animation for errors */
+    @keyframes shake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        10%,
+        30%,
+        50%,
+        70%,
+        90% {
+            transform: translateX(-5px);
+        }
+
+        20%,
+        40%,
+        60%,
+        80% {
+            transform: translateX(5px);
+        }
+    }
+
+    .animate-shake {
+        animation: shake 0.5s ease-in-out;
+    }
+
+    /* Pulse animation for loading states */
+    @keyframes pulse-soft {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.6;
+        }
+    }
+
+    .animate-pulse-soft {
+        animation: pulse-soft 1.5s ease-in-out infinite;
+    }
+
+    /* Success checkmark animation */
+    @keyframes checkmark {
+        0% {
+            transform: scale(0);
+        }
+
+        50% {
+            transform: scale(1.2);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .animate-checkmark {
+        animation: checkmark 0.4s ease-out;
+    }
+
+    /* Toast notification slide */
+    .toast-enter-active,
+    .toast-leave-active {
+        transition: all 0.3s ease;
+    }
+
+    .toast-enter-from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    .toast-leave-to {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+}

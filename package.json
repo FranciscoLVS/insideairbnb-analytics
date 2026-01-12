@@ -1,0 +1,32 @@
+{
+    "name": "insideairbnb-analytics",
+    "version": "1.0.0",
+    "description": "InsideAirbnb Analytics - Explora dados, tendências e estatísticas de alojamento",
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "server": "json-server db.json --port 3001",
+        "dev:all": "concurrently \"npm run server\" \"npm run dev\"",
+        "db:prepare": "python3 scripts/prepare_db.py",
+        "db:build": "python3 scripts/build_db.py db",
+        "db:generate": "npm run db:prepare && npm run db:build"
+    },
+    "dependencies": {
+        "chart.js": "^4.5.1",
+        "vue": "^3.4.0",
+        "vue-chartjs": "^5.3.3",
+        "vue-router": "^4.2.5"
+    },
+    "devDependencies": {
+        "@tailwindcss/postcss": "^4.1.18",
+        "@vitejs/plugin-vue": "^5.0.0",
+        "autoprefixer": "^10.4.23",
+        "concurrently": "^9.2.1",
+        "json-server": "^1.0.0-beta.3",
+        "postcss": "^8.5.6",
+        "tailwindcss": "^4.1.18",
+        "vite": "^5.0.0"
+    }
+}
