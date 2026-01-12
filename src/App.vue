@@ -39,14 +39,23 @@ export default {
     NavBar
   },
   
+  /**
+   * Setup para inicializar stores uma única vez (evita criar novas instâncias em computed)
+   */
+  setup() {
+    const authStore = useAuthStore();
+    const uiStore = useUIStore();
+    const dataStore = useDataStore();
+    return { authStore, uiStore, dataStore };
+  },
+  
   computed: {
     /**
      * Verifica se o utilizador está autenticado
      * @returns {boolean}
      */
     isAuthenticated() {
-      const authStore = useAuthStore();
-      return authStore.isAuthenticated;
+      return this.authStore.isAuthenticated;
     },
     
     /**
@@ -54,8 +63,7 @@ export default {
      * @returns {boolean}
      */
     sidebarOpen() {
-      const uiStore = useUIStore();
-      return uiStore.sidebarOpen;
+      return this.uiStore.sidebarOpen;
     }
   },
   
@@ -65,17 +73,13 @@ export default {
    */
   mounted() {
     // Inicializar stores de autenticação e UI
-    const authStore = useAuthStore();
-    const uiStore = useUIStore();
-    const dataStore = useDataStore();
-    
-    authStore.initFromStorage();
-    uiStore.initFromStorage();
-    dataStore.initFromStorage();
+    this.authStore.initFromStorage();
+    this.uiStore.initFromStorage();
+    this.dataStore.initFromStorage();
     
     // Se autenticado, pré-carregar dados em background
-    if (authStore.isAuthenticated) {
-      dataStore.loadAllData().catch(err => {
+    if (this.authStore.isAuthenticated) {
+      this.dataStore.loadAllData().catch(err => {
         console.warn('[App] Não foi possível carregar dados:', err.message);
       });
     }

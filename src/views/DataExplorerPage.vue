@@ -1,16 +1,18 @@
 <template>
   <div class="h-[calc(100vh-60px)] bg-gray-100 flex flex-col overflow-hidden">
-    <!-- Botão voltar -->
-    <button 
-      @click="$router.back()" 
-      class="fixed top-20 left-4 z-40 flex items-center gap-2 px-3 py-2 bg-white rounded-full shadow-md hover:shadow-lg transition-all text-gray-700 hover:text-gray-900"
-      title="Voltar"
-    >
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-      </svg>
-      <span class="text-sm font-medium">Voltar</span>
-    </button>
+    <!-- Barra com botão voltar -->
+    <div class="bg-gray-100 px-4 pt-3 pb-1 flex-shrink-0">
+      <button 
+        @click="$router.back()" 
+        class="flex items-center gap-2 px-3 py-2 bg-white rounded-full shadow-sm hover:shadow-md transition-all text-gray-700 hover:text-gray-900"
+        title="Voltar"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span class="text-sm font-medium">Voltar</span>
+      </button>
+    </div>
 
     <!-- Download Animation -->
     <transition name="download-fade">
@@ -166,9 +168,9 @@
             <span class="text-base font-semibold text-gray-900">{{ stats.totalListings }}</span>
           </div>
 
-          <div v-if="excludedIds.size > 0" class="bg-amber-50 border border-amber-200 rounded-[20px] p-4 text-center shadow-sm flex flex-col gap-2 max-[900px]:flex-1 max-[900px]:min-w-[150px]">
+          <div v-if="excludedIds.length > 0" class="bg-amber-50 border border-amber-200 rounded-[20px] p-4 text-center shadow-sm flex flex-col gap-2 max-[900px]:flex-1 max-[900px]:min-w-[150px]">
             <span class="text-xs text-amber-700">Entradas Excluídas:</span>
-            <span class="text-base font-semibold text-amber-800">{{ excludedIds.size }}</span>
+            <span class="text-base font-semibold text-amber-800">{{ excludedIds.length }}</span>
             <div class="flex flex-col gap-1">
               <button 
                 @click="restoreLastRow"
@@ -280,8 +282,9 @@ export default {
       showExportError: false,
       showRemoveConfirmation: false,
       pendingRemoveId: null,
-      excludedIds: new Set(),
+      excludedIds: [],  // Melhoria 3: Array em vez de Set para melhor reatividade Vue
       excludedHistory: [], // Histórico de IDs removidos (ordem de remoção)
+      loading: false,  // Melhoria 4: Estado de loading
       currentPage: 1,
       itemsPerPage: 10,
       availableCities: [],
@@ -311,7 +314,7 @@ export default {
       )
 
       // Filter out manually excluded entries
-      result = result.filter(l => !this.excludedIds.has(l.id))
+      result = result.filter(l => !this.excludedIds.includes(l.id))
 
       // Search filter
       if (this.searchQuery) {
@@ -579,26 +582,26 @@ export default {
     },
     executeRemoveRow() {
       if (this.pendingRemoveId !== null) {
-        this.excludedIds.add(this.pendingRemoveId)
-        this.excludedHistory.push(this.pendingRemoveId) // Adicionar ao histórico
-        // Force reactivity by creating a new Set
-        this.excludedIds = new Set(this.excludedIds)
+        // Melhoria 3: Usar push() em Array - reatividade nativa Vue
+        this.excludedIds.push(this.pendingRemoveId)
+        this.excludedHistory.push(this.pendingRemoveId)
       }
       this.pendingRemoveId = null
       this.showRemoveConfirmation = false
     },
     restoreLastRow() {
       if (this.excludedHistory.length > 0) {
-        // Remover o último ID do histórico
         const lastId = this.excludedHistory.pop()
-        // Remover do Set de excludedIds
-        this.excludedIds.delete(lastId)
-        // Force reactivity
-        this.excludedIds = new Set(this.excludedIds)
+        // Melhoria 3: Usar filter() em Array - reatividade nativa Vue
+        const index = this.excludedIds.indexOf(lastId)
+        if (index > -1) {
+          this.excludedIds.splice(index, 1)
+        }
       }
     },
     restoreAllRows() {
-      this.excludedIds = new Set()
+      // Melhoria 3: Arrays vazios - reatividade nativa Vue
+      this.excludedIds = []
       this.excludedHistory = []
     }
   }

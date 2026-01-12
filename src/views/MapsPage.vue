@@ -1,16 +1,18 @@
 <template>
   <div class="min-h-[calc(100vh-60px)] bg-gray-100 flex flex-col">
-    <!-- Botão voltar -->
-    <button 
-      @click="$router.back()" 
-      class="fixed top-20 left-4 z-40 flex items-center gap-2 px-3 py-2 bg-white rounded-full shadow-md hover:shadow-lg transition-all text-gray-700 hover:text-gray-900"
-      title="Voltar"
-    >
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-      </svg>
-      <span class="text-sm font-medium">Voltar</span>
-    </button>
+    <!-- Barra com botão voltar -->
+    <div class="bg-gray-100 px-6 pt-4 pb-2">
+      <button 
+        @click="$router.back()" 
+        class="flex items-center gap-2 px-3 py-2 bg-white rounded-full shadow-sm hover:shadow-md transition-all text-gray-700 hover:text-gray-900"
+        title="Voltar"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span class="text-sm font-medium">Voltar</span>
+      </button>
+    </div>
 
     <!-- Main content with sidebar layout -->
     <main class="flex-1 flex p-6 gap-6 min-h-0 max-[900px]:flex-col">
@@ -63,7 +65,15 @@
 
       <!-- Map Section (takes remaining space) -->
       <div class="flex-1 flex flex-col min-w-0">
-        <div ref="mapContainer" class="flex-1 min-h-[500px] rounded-[15px] overflow-hidden shadow-lg max-[900px]:min-h-[400px] max-[600px]:min-h-[350px]"></div>
+        <div ref="mapContainer" class="flex-1 min-h-[500px] rounded-[15px] overflow-hidden shadow-lg max-[900px]:min-h-[400px] max-[600px]:min-h-[350px] relative">
+          <!-- Loading overlay -->
+          <div v-if="loading" class="absolute inset-0 bg-white/80 flex items-center justify-center z-10">
+            <div class="text-center">
+              <div class="inline-block w-8 h-8 border-4 border-[#D4B5B2] border-t-transparent rounded-full animate-spin mb-2"></div>
+              <p class="text-gray-600 text-sm">A carregar dados do mapa...</p>
+            </div>
+          </div>
+        </div>
         
         <!-- Map label -->
         <div class="mt-4 py-3 px-8 bg-white rounded-full border border-gray-200 text-[0.95rem] text-gray-900 shadow-sm text-center self-center">
@@ -77,7 +87,7 @@
 <script>
 import CitySelector from '@/components/CitySelector.vue'
 import { getAvailableCityIds, getCityCoordinatesMap, formatCityName, getDefaultCity } from '@/services/cities.js'
-import { getListingsByCity, getNeighbourhoodsByCity } from '@/services/api.js'
+import { getAllListingsByCity, getNeighbourhoodsByCity } from '@/services/api.js'
 
 export default {
   name: 'MapsPage',
@@ -93,7 +103,8 @@ export default {
       availableCities: [],
       cityCoords: {},
       listings: [],
-      neighbourhoodCounts: {}
+      neighbourhoodCounts: {},
+      loading: false
     }
   },
   async mounted() {
@@ -152,9 +163,11 @@ export default {
       this.infoWindow = new window.google.maps.InfoWindow()
     },
     async loadData() {
+      this.loading = true
       try {
-        // Carregar listings via json-server
-        this.listings = await getListingsByCity(this.selectedCity)
+        // Carregar TODOS os listings via json-server (sem limite)
+        // Necessário para ter contagens correctas no mapa
+        this.listings = await getAllListingsByCity(this.selectedCity)
         this.calculateNeighbourhoodCounts()
 
         // Para o GeoJSON, ainda precisamos do ficheiro estático (dados geográficos)
@@ -175,6 +188,8 @@ export default {
         }
       } catch (error) {
         console.error('Error loading data:', error)
+      } finally {
+        this.loading = false
       }
     },
     createBasicPolygons() {

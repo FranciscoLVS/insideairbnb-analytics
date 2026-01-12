@@ -52,14 +52,14 @@ async function fetchWithCount(endpoint) {
     const response = await fetch(url, {
         headers: { 'Content-Type': 'application/json' }
     });
-    
+
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
     }
-    
+
     const totalCount = response.headers.get('X-Total-Count');
     const data = await response.json();
-    
+
     return {
         data,
         total: totalCount ? parseInt(totalCount) : data.length
@@ -106,6 +106,24 @@ export async function getListingsByCity(cityId, params = {}) {
 }
 
 /**
+ * Obter TODOS os listings de uma cidade (sem limite)
+ * Usa limite alto para carregar todos os dados de uma vez
+ * @param {string} cityId - ID da cidade
+ * @returns {Promise<Array>} Todos os listings da cidade
+ */
+export async function getAllListingsByCity(cityId) {
+    // Usar limite muito alto para obter todos os listings
+    // O json-server suporta limites grandes
+    const listings = await getListings({
+        city_id: cityId,
+        _limit: 50000 // Limite alto para garantir que carrega tudo
+    });
+
+    console.log(`[API] Loaded ${listings.length} listings for ${cityId}`);
+    return listings;
+}
+
+/**
  * Obter contagem total de listings de uma cidade
  * Usa cache pré-calculado porque json-server 1.0 não suporta X-Total-Count
  * @param {string} cityId - ID da cidade
@@ -116,7 +134,7 @@ export async function getListingsCountByCity(cityId) {
     if (CITY_LISTING_COUNTS[cityId]) {
         return CITY_LISTING_COUNTS[cityId];
     }
-    
+
     // Fallback: carregar uma amostra e estimar
     console.warn(`[API] Cidade ${cityId} não está no cache, usando estimativa`);
     const listings = await getListings({ city_id: cityId, _limit: 100 });
@@ -133,23 +151,23 @@ export async function getCityStats(cityId) {
     try {
         // Primeiro obter o total
         const totalCount = await getListingsCountByCity(cityId);
-        
+
         // Se poucos registos, carregar todos
         const sampleSize = Math.min(totalCount, MAX_BATCH_SIZE);
-        
+
         // Carregar amostra
-        const listings = await getListings({ 
-            city_id: cityId, 
-            _limit: sampleSize 
+        const listings = await getListings({
+            city_id: cityId,
+            _limit: sampleSize
         });
-        
+
         // Calcular estatísticas
         let totalPrice = 0;
         let priceCount = 0;
         let highOccupancy = 0;
         let priceOutliers = 0;
         let highReviews = 0;
-        
+
         listings.forEach(l => {
             let price = l.price || 0;
             if (typeof price === 'string') {
@@ -160,9 +178,9 @@ export async function getCityStats(cityId) {
                 priceCount++;
             }
         });
-        
+
         const avgPrice = priceCount > 0 ? Math.round(totalPrice / priceCount) : 0;
-        
+
         // Contar anomalias
         listings.forEach(l => {
             const availability = parseInt(l.availability_365);
@@ -171,7 +189,7 @@ export async function getCityStats(cityId) {
             if (typeof price === 'string') {
                 price = parseFloat(price.replace(/[$,]/g, ''));
             }
-            
+
             if (!isNaN(availability) && availability < 30) {
                 highOccupancy++;
             }
@@ -182,10 +200,10 @@ export async function getCityStats(cityId) {
                 highReviews++;
             }
         });
-        
+
         // Se usámos amostragem, extrapolar para o total
         const scaleFactor = totalCount / sampleSize;
-        
+
         return {
             listings: totalCount,
             avgPrice,
@@ -517,6 +535,7 @@ export default {
     // Listings
     getListings,
     getListingsByCity,
+    getAllListingsByCity,
     getListing,
     searchListings,
     getListingsByRoomType,

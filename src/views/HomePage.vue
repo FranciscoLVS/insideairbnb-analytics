@@ -1,7 +1,13 @@
 <template>
   <div class="min-h-[calc(100vh-60px)] bg-gray-100">
+    <!-- Melhoria 4: Loading State -->
+    <div v-if="loading" class="flex flex-col items-center justify-center min-h-[60vh]">
+      <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+      <p class="text-gray-500">A carregar dados...</p>
+    </div>
+
     <!-- Conteúdo principal -->
-    <main class="p-8 max-md:p-6">
+    <main v-else class="p-8 max-md:p-6">
       <!-- Secção de boas-vindas -->
       <div class="flex gap-12 max-md:gap-6 flex-wrap justify-center items-start mb-10">
         <div class="flex-1 min-w-[300px] max-w-[400px] max-md:w-full">
@@ -147,6 +153,8 @@ export default {
   
   data() {
     return {
+      /** Melhoria 4: Estado de loading */
+      loading: false,
       /** Estatísticas globais da aplicação */
       stats: {
         totalListings: 0,
@@ -202,27 +210,35 @@ export default {
         return;
       }
 
-      console.log('[HomePage] Carregando dados frescos da API...');
-      // Carregar dados frescos
-      await this.loadCities();
-      await this.loadStats();
+      // Melhoria 4: Ativar loading state
+      this.loading = true;
       
-      // Guardar cidades e estatísticas no DataStore
-      this.dataStore.cities = this.cityStats.map(c => ({
-        id: c.id,
-        name: c.name,
-        flag: c.flag
-      }));
-      
-      this.cityStats.forEach(city => {
-        this.dataStore.cityStats[city.id] = {
-          listings: city.listings,
-          avgPrice: city.avgPrice
-        };
-      });
-      
-      this.dataStore.lastFetch = Date.now();
-      this.dataStore.initialized = true;
+      try {
+        console.log('[HomePage] Carregando dados frescos da API...');
+        // Carregar dados frescos
+        await this.loadCities();
+        await this.loadStats();
+        
+        // Guardar cidades e estatísticas no DataStore
+        this.dataStore.cities = this.cityStats.map(c => ({
+          id: c.id,
+          name: c.name,
+          flag: c.flag
+        }));
+        
+        this.cityStats.forEach(city => {
+          this.dataStore.cityStats[city.id] = {
+            listings: city.listings,
+            avgPrice: city.avgPrice
+          };
+        });
+        
+        this.dataStore.lastFetch = Date.now();
+        this.dataStore.initialized = true;
+      } finally {
+        // Melhoria 4: Desativar loading state
+        this.loading = false;
+      }
     },
 
     /**
@@ -251,9 +267,22 @@ export default {
     
     /**
      * Calcula estatísticas agregadas de todas as cidades
-     * Usa a nova função getCityStats que faz amostragem para cidades grandes
+     * Melhoria 2: Usa Promise.all para carregar todas as cidades em paralelo
      */
     async loadStats() {
+      // Melhoria 2: Carregar estatísticas de todas as cidades em PARALELO
+      const statsPromises = this.cityStats.map(city => 
+        getCityStats(city.id)
+          .then(data => ({ city, data, success: true }))
+          .catch(error => {
+            console.error(`[HomePage] Erro ao carregar ${city.id}:`, error);
+            return { city, data: null, success: false };
+          })
+      );
+      
+      const results = await Promise.all(statsPromises);
+      
+      // Processar resultados
       let totalListings = 0;
       let totalPrice = 0;
       let priceCount = 0;
@@ -261,28 +290,22 @@ export default {
       let highOccupancy = 0;
       let priceOutliers = 0;
       let highReviews = 0;
-
-      for (const city of this.cityStats) {
-        try {
-          // Usar a nova função que faz amostragem para cidades grandes
-          const cityData = await getCityStats(city.id);
+      
+      results.forEach(({ city, data, success }) => {
+        if (success && data) {
+          city.listings = data.listings;
+          city.avgPrice = data.avgPrice;
           
-          city.listings = cityData.listings;
-          city.avgPrice = cityData.avgPrice;
+          totalListings += data.listings;
+          totalPrice += data.avgPrice * data.listings;
+          priceCount += data.listings;
           
-          totalListings += cityData.listings;
-          totalPrice += cityData.avgPrice * cityData.listings;
-          priceCount += cityData.listings;
-          
-          highOccupancy += cityData.highOccupancy;
-          priceOutliers += cityData.priceOutliers;
-          highReviews += cityData.highReviews;
-          anomalies += cityData.highOccupancy + cityData.priceOutliers;
-          
-        } catch (error) {
-          console.error(`[HomePage] Erro ao carregar ${city.id}:`, error);
+          highOccupancy += data.highOccupancy;
+          priceOutliers += data.priceOutliers;
+          highReviews += data.highReviews;
+          anomalies += data.highOccupancy + data.priceOutliers;
         }
-      }
+      });
 
       // Atualizar estatísticas
       this.stats.totalListings = totalListings;

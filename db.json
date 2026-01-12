@@ -923936,39 +923936,97 @@
       "email": "admin@insideairbnb.com",
       "password": "admin123",
       "name": "Administrador",
-      "avatar": "/default-avatar.svg"
+      "avatar": null,
+      "age": null,
+      "occupation": null,
+      "education": null,
+      "location": null,
+      "familySituation": null,
+      "professionalContext": null,
+      "technicalSkills": null,
+      "needs": null,
+      "quote": null,
+      "bio": "Conta de administração do sistema"
     },
     {
       "id": "2",
       "username": "jose",
-      "email": "jose@exemplo.com",
+      "email": "jose.silva@arq.up.pt",
       "password": "jose123",
       "name": "José Silva",
-      "avatar": null
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+      "age": "35 anos",
+      "occupation": "Investigador de Pós-Doutoramento",
+      "education": "Doutoramento em Planeamento do Território e Desenvolvimento Sustentável",
+      "location": "Porto",
+      "familySituation": "Solteiro, vive sozinho",
+      "professionalContext": "Investigação do impacto das plataformas de alojamento turístico no mercado habitacional na Faculdade de Arquitetura da Universidade do Porto",
+      "technicalSkills": [
+        "Excel",
+        "SPSS",
+        "Python básico",
+        "R",
+        "Tableau"
+      ],
+      "needs": [
+        "Análise temporal detalhada (séries temporais de vários meses)",
+        "Filtros complexos por tipo de propriedade, localização, preço",
+        "Exportação de resultados em formatos standard (CSV, JSON)"
+      ],
+      "quote": "Perco mais tempo a colecionar e limpar dados do que a analisá-los",
+      "bio": "Investigador focado no estudo do impacto do Alojamento Local no mercado habitacional português. Utiliza análise de dados para fundamentar políticas de habitação sustentáveis."
     },
     {
       "id": "3",
-      "username": "antonio",
-      "email": "antonio@gmail.com",
-      "password": "antonio123",
-      "name": "antonio",
-      "avatar": null
+      "username": "maria",
+      "email": "maria.santos@cm-lisboa.pt",
+      "password": "maria123",
+      "name": "Maria Santos",
+      "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&h=150&fit=crop&crop=face",
+      "age": "43 anos",
+      "occupation": "Vereadora do Urbanismo",
+      "education": "Mestrado em Gestão Urbanística, ISCTE",
+      "location": "Lisboa",
+      "familySituation": "Casada, 2 filhos adolescentes",
+      "professionalContext": "Gestão do programa 'Lisboa para Residentes' na Câmara Municipal de Lisboa",
+      "technicalSkills": [
+        "PowerPoint",
+        "Sistemas municipais de SIG",
+        "Power BI"
+      ],
+      "needs": [
+        "Dashboards executivos com identificação de elementos para regularização",
+        "Alertas para anomalias (e.g., propriedades com +300 dias ocupação/ano)",
+        "Mapeamento por zonas da cidade"
+      ],
+      "quote": "É difícil justificar políticas baseadas em dados desatualizados",
+      "bio": "Responsável por políticas de habitação e urbanismo em Lisboa. Trabalha na implementação de medidas que equilibrem o turismo com o direito à habitação dos residentes."
     },
     {
       "id": "4",
-      "username": "francisco",
-      "email": "francisco@gmail.com",
-      "password": "francisco123",
-      "name": "francisco",
-      "avatar": null
-    },
-    {
-      "id": "5",
-      "username": "teste",
-      "email": "teste@gmail.com",
-      "password": "teste123",
-      "name": "teste",
-      "avatar": null
+      "username": "antonio",
+      "email": "antonio.costa@alunos.uminho.pt",
+      "password": "antonio123",
+      "name": "António Costa",
+      "avatar": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&h=150&fit=crop&crop=face",
+      "age": "24 anos",
+      "occupation": "Estudante de Mestrado em Sociologia",
+      "education": "Licenciatura em Ciências Sociais, Universidade do Porto",
+      "location": "Braga",
+      "familySituation": "Vive em apartamento partilhado com 3 colegas",
+      "professionalContext": "Coordenador na associação 'Habitação para Todos' e estudante na Universidade do Minho",
+      "technicalSkills": [
+        "Adobe Illustrator",
+        "Redes sociais",
+        "WordPress"
+      ],
+      "needs": [
+        "Gráficos simples e impactantes, de partilha fácil",
+        "Dados comparativos",
+        "Exemplos de casos emblemáticos (e.g. áreas com mais AL)"
+      ],
+      "quote": "Preciso de criar gráficos que qualquer pessoa entenda em 3 segundos no Instagram, e que demonstrem como arrendamentos estão a tirar casas aos jovens em Portugal.",
+      "bio": "Ativista pela habitação acessível e estudante de sociologia. Usa dados e comunicação visual para sensibilizar a opinião pública sobre a crise habitacional em Portugal."
     }
   ],
   "reviews": [],
