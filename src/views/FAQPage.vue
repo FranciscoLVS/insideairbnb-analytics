@@ -1,9 +1,14 @@
 <template>
   <div class="min-h-[calc(100vh-60px)] bg-gray-100">
     <main class="p-8 max-w-5xl mx-auto max-md:p-6">
-      <!-- Header -->
+      <!-- Cabeçalho da página -->
       <div class="text-center mb-8">
-        <h1 class="text-3xl font-semibold text-gray-900 mb-2">❓ FAQ & Suporte</h1>
+        <h1 class="text-3xl font-semibold text-gray-900 mb-2 flex items-center justify-center gap-3">
+          <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          FAQ & Suporte
+        </h1>
         <p class="text-gray-600">Perguntas frequentes e apoio ao utilizador</p>
       </div>
 
@@ -12,7 +17,10 @@
         <div class="flex-1">
           <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
             <h2 class="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <span>📚</span> Perguntas Frequentes
+              <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              Perguntas Frequentes
             </h2>
             
             <div class="space-y-3">
@@ -143,14 +151,19 @@
         <div class="w-full lg:w-[380px]">
           <div class="bg-white rounded-xl p-6 shadow-sm sticky top-24">
             <h2 class="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <span>💬</span> Enviar Ticket de Suporte
+              <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              Enviar Ticket de Suporte
             </h2>
             <p class="text-gray-500 text-sm mb-4">Não encontrou resposta? Contacte-nos!</p>
             
             <!-- Success Message -->
             <transition name="fade">
               <div v-if="ticketSuccess" class="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-4 text-sm border border-green-200 flex items-start gap-3">
-                <span class="text-lg">✅</span>
+                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
                 <div>
                   <p class="font-medium">Ticket enviado com sucesso!</p>
                   <p class="text-green-600 text-xs mt-1">Receberá resposta no email registado.</p>
@@ -161,7 +174,9 @@
             <!-- Error Message -->
             <transition name="fade">
               <div v-if="ticketError" class="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm border border-red-200 flex items-start gap-3">
-                <span class="text-lg">⚠️</span>
+                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
                 <div>
                   <p class="font-medium">Erro ao enviar</p>
                   <p class="text-red-600 text-xs mt-1">{{ ticketError }}</p>
@@ -233,7 +248,9 @@
 
               <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-700">
                 <p class="flex items-start gap-2">
-                  <span>ℹ️</span>
+                  <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
                   <span>A resposta será enviada para o email associado à sua conta: <strong>{{ userEmail }}</strong></span>
                 </p>
               </div>
@@ -254,10 +271,28 @@
 </template>
 
 <script>
+/**
+ * @fileoverview Página de FAQ e Suporte ao Utilizador.
+ * 
+ * Funcionalidades:
+ * - Lista de perguntas frequentes com acordeão
+ * - Formulário para envio de tickets de suporte
+ * - Validação de campos do formulário
+ */
+
 import { useAuthStore } from '@/stores/auth.js';
 
 export default {
   name: 'FAQPage',
+  
+  /**
+   * Setup para inicializar a store uma única vez
+   */
+  setup() {
+    const authStore = useAuthStore();
+    return { authStore };
+  },
+  
   data() {
     return {
       openFAQ: null,
@@ -277,9 +312,6 @@ export default {
     }
   },
   computed: {
-    authStore() {
-      return useAuthStore();
-    },
     user() {
       return this.authStore.currentUser;
     },

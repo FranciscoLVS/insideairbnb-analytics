@@ -7,6 +7,21 @@
 
 const API_BASE_URL = 'http://localhost:3001';
 
+/** Tamanho máximo de batch para evitar timeout */
+const MAX_BATCH_SIZE = 2000;
+
+/** 
+ * Cache de contagem de listings por cidade
+ * Os valores foram pré-calculados do db.json
+ * Nota: json-server 1.0 não suporta X-Total-Count
+ */
+const CITY_LISTING_COUNTS = {
+    'Lisbon_Portugal': 25583,
+    'Porto_Portugal': 14979,
+    'Amsterdam_NorthHolland_TheNetherlands': 10502,
+    'albany': 494
+};
+
 /**
  * Função auxiliar para fazer requests HTTP
  */
@@ -26,6 +41,29 @@ async function fetchAPI(endpoint, options = {}) {
     }
 
     return response.json();
+}
+
+/**
+ * Função auxiliar para obter o total de registos de um recurso
+ * json-server retorna o total no header X-Total-Count
+ */
+async function fetchWithCount(endpoint) {
+    const url = `${API_BASE_URL}${endpoint}`;
+    const response = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' }
+    });
+    
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
+    const totalCount = response.headers.get('X-Total-Count');
+    const data = await response.json();
+    
+    return {
+        data,
+        total: totalCount ? parseInt(totalCount) : data.length
+    };
 }
 
 // ==================== CITIES ====================
@@ -57,10 +95,118 @@ export async function getListings(params = {}) {
 }
 
 /**
- * Obter listings de uma cidade específica
+ * Obter listings de uma cidade específica com limite
+ * @param {string} cityId - ID da cidade
+ * @param {Object} params - Parâmetros adicionais
  */
 export async function getListingsByCity(cityId, params = {}) {
-    return getListings({ city_id: cityId, ...params });
+    // Usar limite para evitar sobrecarga
+    const defaultParams = { _limit: MAX_BATCH_SIZE };
+    return getListings({ city_id: cityId, ...defaultParams, ...params });
+}
+
+/**
+ * Obter contagem total de listings de uma cidade
+ * Usa cache pré-calculado porque json-server 1.0 não suporta X-Total-Count
+ * @param {string} cityId - ID da cidade
+ * @returns {Promise<number>} Total de listings
+ */
+export async function getListingsCountByCity(cityId) {
+    // Usar cache pré-calculado
+    if (CITY_LISTING_COUNTS[cityId]) {
+        return CITY_LISTING_COUNTS[cityId];
+    }
+    
+    // Fallback: carregar uma amostra e estimar
+    console.warn(`[API] Cidade ${cityId} não está no cache, usando estimativa`);
+    const listings = await getListings({ city_id: cityId, _limit: 100 });
+    return listings.length;
+}
+
+/**
+ * Obter estatísticas resumidas de uma cidade usando amostragem
+ * Para cidades grandes, usa uma amostra representativa
+ * @param {string} cityId - ID da cidade
+ * @returns {Promise<Object>} Estatísticas agregadas
+ */
+export async function getCityStats(cityId) {
+    try {
+        // Primeiro obter o total
+        const totalCount = await getListingsCountByCity(cityId);
+        
+        // Se poucos registos, carregar todos
+        const sampleSize = Math.min(totalCount, MAX_BATCH_SIZE);
+        
+        // Carregar amostra
+        const listings = await getListings({ 
+            city_id: cityId, 
+            _limit: sampleSize 
+        });
+        
+        // Calcular estatísticas
+        let totalPrice = 0;
+        let priceCount = 0;
+        let highOccupancy = 0;
+        let priceOutliers = 0;
+        let highReviews = 0;
+        
+        listings.forEach(l => {
+            let price = l.price || 0;
+            if (typeof price === 'string') {
+                price = parseFloat(price.replace(/[$,]/g, ''));
+            }
+            if (!isNaN(price) && price > 0 && price < 5000) {
+                totalPrice += price;
+                priceCount++;
+            }
+        });
+        
+        const avgPrice = priceCount > 0 ? Math.round(totalPrice / priceCount) : 0;
+        
+        // Contar anomalias
+        listings.forEach(l => {
+            const availability = parseInt(l.availability_365);
+            const reviews = parseInt(l.number_of_reviews);
+            let price = l.price || 0;
+            if (typeof price === 'string') {
+                price = parseFloat(price.replace(/[$,]/g, ''));
+            }
+            
+            if (!isNaN(availability) && availability < 30) {
+                highOccupancy++;
+            }
+            if (!isNaN(price) && avgPrice > 0 && price > avgPrice * 2) {
+                priceOutliers++;
+            }
+            if (!isNaN(reviews) && reviews > 500) {
+                highReviews++;
+            }
+        });
+        
+        // Se usámos amostragem, extrapolar para o total
+        const scaleFactor = totalCount / sampleSize;
+        
+        return {
+            listings: totalCount,
+            avgPrice,
+            highOccupancy: Math.round(highOccupancy * scaleFactor),
+            priceOutliers: Math.round(priceOutliers * scaleFactor),
+            highReviews: Math.round(highReviews * scaleFactor),
+            sampleSize,
+            isEstimate: totalCount > sampleSize
+        };
+    } catch (error) {
+        console.error(`[API] Erro ao obter estatísticas de ${cityId}:`, error);
+        return {
+            listings: 0,
+            avgPrice: 0,
+            highOccupancy: 0,
+            priceOutliers: 0,
+            highReviews: 0,
+            sampleSize: 0,
+            isEstimate: false
+        };
+    }
 }
 
 /**

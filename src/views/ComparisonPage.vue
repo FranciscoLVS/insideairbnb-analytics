@@ -55,7 +55,12 @@
                 <span class="text-lg font-bold" :class="getHighlightClass(cityId, 'avgPrice', 'min')">
                   €{{ getCityData(cityId).avgPrice }}
                 </span>
-                <span v-if="isLowest(cityId, 'avgPrice')" class="ml-1 text-xs text-green-600">✓ mais barato</span>
+                <span v-if="isLowest(cityId, 'avgPrice')" class="ml-1 text-xs text-green-600 inline-flex items-center gap-0.5">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  mais barato
+                </span>
               </td>
             </tr>
             <tr class="border-b border-gray-100 hover:bg-gray-50">
@@ -105,7 +110,12 @@
       <div v-if="selectedCities.length >= 2" class="grid grid-cols-2 gap-6 max-lg:grid-cols-1">
         <!-- Price Comparison Bar Chart -->
         <div class="bg-white rounded-xl p-6 shadow-sm">
-          <h3 class="font-semibold text-gray-900 mb-4">💰 Comparação de Preços Médios</h3>
+          <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Comparação de Preços Médios
+          </h3>
           <div class="space-y-4">
             <div v-for="cityId in selectedCities" :key="cityId" class="flex items-center gap-3">
               <span class="w-24 text-sm text-gray-600 truncate">{{ getCityInfo(cityId).name }}</span>
@@ -123,7 +133,12 @@
 
         <!-- Listings Comparison Bar Chart -->
         <div class="bg-white rounded-xl p-6 shadow-sm">
-          <h3 class="font-semibold text-gray-900 mb-4">🏠 Total de Alojamentos</h3>
+          <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Total de Alojamentos
+          </h3>
           <div class="space-y-4">
             <div v-for="cityId in selectedCities" :key="cityId" class="flex items-center gap-3">
               <span class="w-24 text-sm text-gray-600 truncate">{{ getCityInfo(cityId).name }}</span>
@@ -141,7 +156,12 @@
 
         <!-- Occupancy Comparison -->
         <div class="bg-white rounded-xl p-6 shadow-sm">
-          <h3 class="font-semibold text-gray-900 mb-4">📊 Taxa de Ocupação Média</h3>
+          <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Taxa de Ocupação Média
+          </h3>
           <div class="flex flex-wrap justify-center gap-6">
             <div v-for="cityId in selectedCities" :key="cityId" class="text-center">
               <div class="relative w-24 h-24 mx-auto mb-2">
@@ -168,24 +188,48 @@
 
         <!-- Anomalies Summary -->
         <div class="bg-white rounded-xl p-6 shadow-sm">
-          <h3 class="font-semibold text-gray-900 mb-4">⚠️ Indicadores de Regularização</h3>
+          <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            Indicadores de Regularização
+          </h3>
           <div class="space-y-3">
             <div v-for="cityId in selectedCities" :key="cityId" class="flex items-center justify-between p-3 rounded-lg bg-gray-50">
               <span class="font-medium text-gray-700">{{ getCityInfo(cityId).flag }} {{ getCityInfo(cityId).name }}</span>
               <div class="flex items-center gap-4 text-sm">
-                <span class="text-red-500" title="Alta ocupação">🔴 {{ getCityData(cityId).highOccupancy }}</span>
-                <span class="text-orange-500" title="Preços elevados">🟠 {{ getCityData(cityId).priceOutliers }}</span>
-                <span class="text-yellow-500" title="Muitos reviews">🟡 {{ getCityData(cityId).highReviews }}</span>
+                <span class="text-red-500 flex items-center gap-1" title="Alta ocupação">
+                  <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                  {{ getCityData(cityId).highOccupancy }}
+                </span>
+                <span class="text-orange-500 flex items-center gap-1" title="Preços elevados">
+                  <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
+                  {{ getCityData(cityId).priceOutliers }}
+                </span>
+                <span class="text-yellow-500 flex items-center gap-1" title="Muitos reviews">
+                  <span class="w-2.5 h-2.5 rounded-full bg-yellow-500 inline-block"></span>
+                  {{ getCityData(cityId).highReviews }}
+                </span>
               </div>
             </div>
           </div>
-          <p class="text-xs text-gray-400 mt-3">🔴 Alta ocupação | 🟠 Preço >2x média | 🟡 >500 reviews</p>
+          <p class="text-xs text-gray-400 mt-3 flex flex-wrap gap-2 items-center justify-center">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500 inline-block"></span> Alta ocupação</span>
+            <span>|</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-orange-500 inline-block"></span> Preço >2x média</span>
+            <span>|</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-yellow-500 inline-block"></span> >500 reviews</span>
+          </p>
         </div>
       </div>
 
       <!-- No cities selected message -->
       <div v-else class="bg-white rounded-xl p-12 shadow-sm text-center">
-        <span class="text-6xl mb-4 block">📊</span>
+        <div class="flex justify-center mb-4">
+          <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        </div>
         <h3 class="text-xl font-semibold text-gray-900 mb-2">Selecione pelo menos 2 cidades</h3>
         <p class="text-gray-500">Escolha as cidades que deseja comparar para ver a análise detalhada</p>
       </div>
@@ -323,7 +367,7 @@ export default {
       }
     },
     getCityInfo(cityId) {
-      return this.availableCities.find(c => c.id === cityId) || { name: cityId, flag: '🏙️' };
+      return this.availableCities.find(c => c.id === cityId) || { name: cityId, flag: '' };
     },
     getCityData(cityId) {
       return this.cityData[cityId] || {

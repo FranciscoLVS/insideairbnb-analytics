@@ -94,7 +94,9 @@
           <!-- Mensagem de erro no modal -->
           <transition name="fade">
             <div v-if="editError" class="bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm border border-red-200 flex items-start gap-3">
-              <span class="text-lg">⚠️</span>
+              <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
               <div>
                 <p class="font-medium">Erro na validação</p>
                 <p class="text-red-600">{{ editError }}</p>
@@ -117,7 +119,11 @@
                     editFieldErrors.name ? 'border-red-400 focus:border-red-500 focus:ring-red-200' : 'border-gray-200 focus:border-[#C9A9A6] focus:ring-[#FF5A5F]/10'
                   ]"
                 />
-                <span v-if="editFieldErrors.name" class="absolute right-3 top-1/2 -translate-y-1/2 text-red-500 text-sm">⚠</span>
+                <span v-if="editFieldErrors.name" class="absolute right-3 top-1/2 -translate-y-1/2 text-red-500">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
               </div>
               <p v-if="editFieldErrors.name" class="text-red-500 text-xs">{{ editFieldErrors.name }}</p>
             </div>
@@ -213,7 +219,9 @@
         <!-- Mensagem de sucesso -->
         <transition name="fade">
           <div v-if="saveSuccess" class="mt-4 bg-green-50 text-green-700 px-4 py-3 rounded-lg text-sm border border-green-200 flex items-center gap-2">
-            <span>✅</span>
+            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             <span>Perfil atualizado com sucesso!</span>
           </div>
         </transition>
@@ -223,7 +231,10 @@
     <!-- Toast de confirmação de upload de imagem -->
     <transition name="toast">
       <div v-if="showImageToast" class="fixed bottom-5 right-5 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 z-[1001]">
-        <span>📷</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
         <span>Imagem de perfil atualizada!</span>
       </div>
     </transition>
@@ -231,7 +242,9 @@
     <!-- Toast de erro -->
     <transition name="toast">
       <div v-if="showErrorToast" class="fixed bottom-5 right-5 bg-red-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 z-[1001]">
-        <span>⚠️</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
         <span>{{ errorToastMessage }}</span>
       </div>
     </transition>
@@ -243,6 +256,15 @@ import { useAuthStore } from '@/stores/auth.js';
 
 export default {
   name: 'ProfilePage',
+  
+  /**
+   * Setup para inicializar a store uma única vez
+   */
+  setup() {
+    const authStore = useAuthStore();
+    return { authStore };
+  },
+  
   data() {
     return {
       defaultAvatar: '/default-avatar.svg',
@@ -275,9 +297,6 @@ export default {
     }
   },
   computed: {
-    authStore() {
-      return useAuthStore();
-    },
     user() {
       return this.authStore.currentUser;
     },
@@ -411,8 +430,18 @@ export default {
       this.saving = true;
       
       try {
+        // Verificar se temos utilizador válido
+        const currentUser = this.authStore.currentUser;
+        console.log('[ProfilePage] Current user:', currentUser);
+        
+        if (!currentUser) {
+          this.editError = 'Utilizador não autenticado. Por favor faça login novamente.';
+          this.saving = false;
+          return;
+        }
+        
         // Atualizar perfil local
-        this.profile = {
+        const updatedProfile = {
           ...this.profile,
           name: this.editForm.name,
           age: this.editForm.age,
@@ -425,11 +454,23 @@ export default {
           aboutMe: this.editForm.aboutMe
         };
         
-        // Usar a store para guardar o perfil
-        this.authStore.saveProfile(this.profile);
+        console.log('[ProfilePage] Saving profile:', updatedProfile);
         
-        // Simular delay de API
-        await new Promise(resolve => setTimeout(resolve, 500));
+        // Usar a store para guardar o perfil
+        const saveResult = this.authStore.saveProfile(updatedProfile);
+        console.log('[ProfilePage] saveProfile result:', saveResult);
+        
+        if (!saveResult) {
+          this.editError = 'Falha ao guardar perfil. Tente novamente.';
+          this.saving = false;
+          return;
+        }
+        
+        // Atualizar perfil local apenas após sucesso
+        this.profile = updatedProfile;
+        
+        // Breve delay para feedback visual
+        await new Promise(resolve => setTimeout(resolve, 300));
         
         this.saveSuccess = true;
         this.hasUnsavedChanges = false;
@@ -437,10 +478,12 @@ export default {
         setTimeout(() => {
           this.closeEditModal();
           this.saveSuccess = false;
-        }, 1500);
+        }, 1000);
       } catch (error) {
-        console.error('Erro ao guardar perfil:', error);
-        this.editError = 'Erro ao guardar perfil. Tente novamente.';
+        console.error('[ProfilePage] Erro inesperado ao guardar perfil:', error);
+        console.error('[ProfilePage] Stack:', error.stack);
+        console.error('[ProfilePage] authStore:', this.authStore);
+        this.editError = `Erro inesperado: ${error.message || 'Tente novamente.'}`;
       } finally {
         this.saving = false;
       }
@@ -467,6 +510,43 @@ export default {
         setTimeout(() => { this.showErrorToast = false; }, 4000);
       }
     },
+    
+    /**
+     * Comprime e redimensiona uma imagem para reduzir o tamanho do base64
+     * @param {string} base64 - Imagem em base64
+     * @param {number} maxWidth - Largura máxima
+     * @param {number} quality - Qualidade JPEG (0-1)
+     * @returns {Promise<string>} Imagem comprimida em base64
+     */
+    compressImage(base64, maxWidth = 200, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          
+          // Redimensionar mantendo proporção
+          if (width > maxWidth) {
+            height = Math.round(height * (maxWidth / width));
+            width = maxWidth;
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          // Converter para JPEG com compressão
+          const compressed = canvas.toDataURL('image/jpeg', quality);
+          resolve(compressed);
+        };
+        img.onerror = reject;
+        img.src = base64;
+      });
+    },
+    
     handleFileUpload(event) {
       const file = event.target.files[0];
       if (file) {
@@ -482,16 +562,23 @@ export default {
           return;
         }
         
-        // Converter para base64 e guardar
+        // Converter para base64, comprimir e guardar
         const reader = new FileReader();
-        reader.onload = (e) => {
-          this.profile.avatar = e.target.result;
-          
-          // Usar a store para guardar o perfil com o novo avatar
-          this.authStore.saveProfile(this.profile);
-          
-          // Mostrar toast de sucesso
-          this.showToast('image');
+        reader.onload = async (e) => {
+          try {
+            // Comprimir a imagem para caber no localStorage
+            const compressedAvatar = await this.compressImage(e.target.result, 200, 0.7);
+            this.profile.avatar = compressedAvatar;
+            
+            // Usar a store para guardar o perfil com o novo avatar
+            this.authStore.saveProfile(this.profile);
+            
+            // Mostrar toast de sucesso
+            this.showToast('image');
+          } catch (error) {
+            console.error('[ProfilePage] Erro ao comprimir imagem:', error);
+            this.showToast('error', 'Erro ao processar a imagem. Tente novamente.');
+          }
         };
         reader.onerror = () => {
           this.showToast('error', 'Erro ao processar a imagem. Tente novamente.');

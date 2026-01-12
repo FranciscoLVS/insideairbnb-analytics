@@ -18,7 +18,9 @@
           <!-- Search and filters bar -->
           <div class="flex gap-4 mb-4 items-center">
             <div class="flex-1 flex items-center border border-gray-200 rounded-lg px-4 py-2 bg-gray-50">
-              <span class="mr-2">🔍</span>
+              <svg class="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
               <input 
                 type="text" 
                 v-model="searchQuery" 
@@ -224,7 +226,9 @@
     <div v-if="showRemoveConfirmation" class="fixed inset-0 bg-black/50 flex justify-center items-center z-[1000]">
       <div class="bg-white rounded-2xl px-10 py-8 text-center shadow-2xl max-w-md">
         <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
-          <span class="text-3xl text-red-500">⚠</span>
+          <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
         </div>
         <p class="text-xl font-medium mb-2 text-gray-900">Remover entrada?</p>
         <p class="text-sm mb-6 text-gray-600">Esta entrada será excluída da visualização e exportação. Pode repor os dados recarregando a página.</p>

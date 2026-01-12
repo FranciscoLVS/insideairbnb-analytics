@@ -1,17 +1,101 @@
+/**
+ * @fileoverview Store Pinia para gestão de autenticação e perfil do utilizador.
+ * 
+ * Este store é responsável por:
+ * - Gestão do estado de autenticação (login/logout)
+ * - Persistência da sessão no localStorage
+ * - Gestão do perfil completo do utilizador
+ * - Validação de sessões expiradas
+ * 
+ * @module stores/auth
+ * @author InsideAirbnb Analytics Team
+ */
+
 import { defineStore } from 'pinia'
 import { login as apiLogin, register as apiRegister } from '@/services/api.js'
 
+// ============================================================================
+// CONSTANTES DE ARMAZENAMENTO
+// ============================================================================
+
+/** Chave para armazenar dados do utilizador autenticado */
 const AUTH_KEY = 'auth_user'
+
+/** Chave para armazenar dados da sessão ativa */
 const SESSION_KEY = 'auth_session'
 
+/** Duração da sessão em milissegundos (24 horas) */
+const SESSION_DURATION = 24 * 60 * 60 * 1000
+
+// ============================================================================
+// DEFINIÇÃO DO STORE
+// ============================================================================
+
+/**
+ * Store Pinia para autenticação de utilizadores.
+ * 
+ * Gere todo o ciclo de vida da autenticação, incluindo:
+ * - Login e registo de utilizadores
+ * - Persistência de sessão entre recarregamentos
+ * - Gestão de perfil do utilizador
+ * 
+ * @example
+ * ```javascript
+ * import { useAuthStore } from '@/stores/auth.js'
+ * 
+ * const authStore = useAuthStore()
+ * 
+ * // Fazer login
+ * const result = await authStore.login('admin', 'admin123')
+ * if (result.success) {
+ *   console.log('Login bem sucedido!')
+ * }
+ * 
+ * // Verificar autenticação
+ * if (authStore.isAuthenticated) {
+ *   console.log('Utilizador:', authStore.currentUser.name)
+ * }
+ * ```
+ */
 export const useAuthStore = defineStore('auth', {
+    // ========================================================================
+    // ESTADO INICIAL
+    // ========================================================================
+    
+    /**
+     * Define o estado inicial do store
+     * @returns {Object} Estado inicial com user, session e profile
+     */
     state: () => ({
+        /** 
+         * Dados básicos do utilizador autenticado
+         * @type {Object|null}
+         */
         user: null,
+        
+        /** 
+         * Dados da sessão atual (inclui timestamps de login/expiração)
+         * @type {Object|null}
+         */
         session: null,
+        
+        /** 
+         * Dados adicionais do perfil do utilizador
+         * @type {Object|null}
+         */
         profile: null
     }),
 
+    // ========================================================================
+    // GETTERS (Propriedades Computadas)
+    // ========================================================================
+    
     getters: {
+        /**
+         * Verifica se o utilizador está autenticado com sessão válida
+         * @param {Object} state - Estado atual do store
+         * @returns {boolean} True se autenticado e sessão não expirada
+         */
         isAuthenticated: (state) => {
             if (!state.session || !state.user) return false
             // Verificar se a sessão expirou
@@ -20,16 +104,44 @@ export const useAuthStore = defineStore('auth', {
             }
             return true
         },
+        
+        /**
+         * Obtém os dados do utilizador atual
+         * @param {Object} state - Estado atual do store
+         * @returns {Object|null} Dados do utilizador ou null
+         */
         currentUser: (state) => state.user,
+        
+        /**
+         * Obtém o perfil completo (dados básicos + perfil adicional)
+         * @param {Object} state - Estado atual do store
+         * @returns {Object|null} Perfil completo ou null
+         */
         fullProfile: (state) => {
             if (!state.user) return null
             return { ...state.user, ...state.profile }
         },
+        
+        /**
+         * Obtém o email do utilizador
+         * @param {Object} state - Estado atual do store
+         * @returns {string} Email ou string vazia
+         */
         userEmail: (state) => state.user?.email || ''
     },
 
+    // ========================================================================
+    // ACTIONS (Métodos)
+    // ========================================================================
+    
     actions: {
-        // Inicializar estado a partir do localStorage
+        /**
+         * Inicializa o store a partir do localStorage.
+         * Restaura sessão persistida se ainda for válida.
+         * Deve ser chamado no mounted do componente App.
+         * 
+         * @returns {void}
+         */
         initFromStorage() {
             try {
                 const sessionData = localStorage.getItem(SESSION_KEY)
@@ -47,12 +159,17 @@ export const useAuthStore = defineStore('auth', {
                     }
                 }
             } catch (error) {
-                console.error('Erro ao restaurar sessão:', error)
+                console.error('[AuthStore] Erro ao restaurar sessão:', error)
                 this.clearSession()
             }
         },
 
-        // Carregar perfil adicional do localStorage
+        /**
+         * Carrega dados adicionais do perfil do utilizador do localStorage.
+         * Cada utilizador tem os seus dados de perfil guardados separadamente.
+         * 
+         * @returns {void}
+         */
         loadProfile() {
             if (!this.user) return
             try {
@@ -62,28 +179,42 @@ export const useAuthStore = defineStore('auth', {
                     this.profile = JSON.parse(savedProfile)
                 }
             } catch (error) {
-                console.error('Erro ao carregar perfil:', error)
+                console.error('[AuthStore] Erro ao carregar perfil:', error)
             }
         },
 
-        // Login
+        /**
+         * Realiza o login do utilizador.
+         * 
+         * @param {string} username - Username ou email do utilizador
+         * @param {string} password - Password do utilizador
+         * @returns {Promise<Object>} Resultado com success e user ou message
+         * 
+         * @example
+         * const result = await authStore.login('admin', 'admin123')
+         * if (result.success) {
+         *   router.push('/home')
+         * }
+         */
         async login(username, password) {
             try {
+                // Validação de entrada
                 if (!username || !password) {
                     return { success: false, message: 'Username e password são obrigatórios' }
                 }
 
+                // Chamar API de login
                 const result = await apiLogin(username, password)
 
                 if (result.success) {
-                    // Criar sessão
+                    // Criar sessão com expiração
                     const session = {
                         user: result.user,
                         loginAt: new Date().toISOString(),
-                        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+                        expiresAt: new Date(Date.now() + SESSION_DURATION).toISOString()
                     }
 
-                    // Atualizar estado
+                    // Atualizar estado do store
                     this.session = session
                     this.user = result.user
 
@@ -91,7 +222,7 @@ export const useAuthStore = defineStore('auth', {
                     localStorage.setItem(SESSION_KEY, JSON.stringify(session))
                     localStorage.setItem(AUTH_KEY, JSON.stringify(result.user))
 
-                    // Carregar perfil adicional
+                    // Carregar perfil adicional se existir
                     this.loadProfile()
 
                     return { success: true, user: result.user }
@@ -99,14 +230,28 @@ export const useAuthStore = defineStore('auth', {
 
                 return { success: false, message: result.message || 'Credenciais inválidas' }
             } catch (error) {
-                console.error('Erro no login:', error)
-                return { success: false, message: 'Erro ao conectar ao servidor. Verifique se o json-server está a correr.' }
+                console.error('[AuthStore] Erro no login:', error)
+                return { 
+                    success: false, 
+                    message: 'Erro ao conectar ao servidor. Verifique se o json-server está a correr.' 
+                }
             }
         },
 
-        // Registro
+        /**
+         * Regista um novo utilizador.
+         * Após registo bem sucedido, faz login automático.
+         * 
+         * @param {Object} userData - Dados do novo utilizador
+         * @param {string} userData.name - Nome completo
+         * @param {string} userData.email - Email
+         * @param {string} userData.password - Password (mínimo 6 caracteres)
+         * @param {string} [userData.username] - Username (opcional, deriva do email)
+         * @returns {Promise<Object>} Resultado com success e user ou message
+         */
         async register(userData) {
             try {
+                // Validações de entrada
                 if (!userData.name || !userData.email || !userData.password) {
                     return { success: false, message: 'Todos os campos são obrigatórios' }
                 }
@@ -115,11 +260,13 @@ export const useAuthStore = defineStore('auth', {
                     return { success: false, message: 'A password deve ter pelo menos 6 caracteres' }
                 }
 
+                // Validar formato de email
                 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
                 if (!emailRegex.test(userData.email)) {
                     return { success: false, message: 'Email inválido' }
                 }
 
+                // Gerar username a partir do email se não fornecido
                 const username = userData.username || userData.email.split('@')[0]
 
                 const registrationData = {
@@ -130,6 +277,7 @@ export const useAuthStore = defineStore('auth', {
                     avatar: null
                 }
 
+                // Chamar API de registo
                 const result = await apiRegister(registrationData)
 
                 if (result.success) {
@@ -139,12 +287,20 @@ export const useAuthStore = defineStore('auth', {
 
                 return { success: false, message: result.message || 'Erro ao criar conta' }
             } catch (error) {
-                console.error('Erro no registo:', error)
-                return { success: false, message: 'Erro ao conectar ao servidor. Verifique se o json-server está a correr.' }
+                console.error('[AuthStore] Erro no registo:', error)
+                return { 
+                    success: false, 
+                    message: 'Erro ao conectar ao servidor. Verifique se o json-server está a correr.' 
+                }
             }
         },
 
-        // Logout
+        /**
+         * Termina a sessão do utilizador.
+         * Remove todos os dados de autenticação do localStorage.
+         * 
+         * @returns {void}
+         */
         logout() {
             this.user = null
             this.session = null
@@ -155,7 +311,12 @@ export const useAuthStore = defineStore('auth', {
             localStorage.removeItem('user')
         },
 
-        // Limpar sessão (sem limpar perfis guardados)
+        /**
+         * Limpa a sessão atual sem remover perfis guardados.
+         * Útil quando a sessão expira.
+         * 
+         * @returns {void}
+         */
         clearSession() {
             this.user = null
             this.session = null
@@ -166,32 +327,82 @@ export const useAuthStore = defineStore('auth', {
             localStorage.removeItem('user')
         },
 
-        // Atualizar dados do utilizador
+        /**
+         * Atualiza dados básicos do utilizador.
+         * 
+         * @param {Object} updates - Campos a atualizar
+         * @returns {boolean} True se atualização foi bem sucedida
+         */
         updateUser(updates) {
             if (!this.user) return false
 
-            this.user = { ...this.user, ...updates }
-
-            // Atualizar sessão
-            if (this.session) {
-                this.session.user = this.user
-                localStorage.setItem(SESSION_KEY, JSON.stringify(this.session))
+            // Não guardar avatar grande no user
+            const safeUpdates = { ...updates }
+            if (safeUpdates.avatar && safeUpdates.avatar.length > 50000) {
+                // Avatar muito grande, não guardar na sessão
+                delete safeUpdates.avatar
             }
 
-            localStorage.setItem(AUTH_KEY, JSON.stringify(this.user))
+            this.user = { ...this.user, ...safeUpdates }
+
+            // Atualizar sessão persistida
+            try {
+                if (this.session) {
+                    this.session.user = this.user
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(this.session))
+                }
+                localStorage.setItem(AUTH_KEY, JSON.stringify(this.user))
+            } catch (e) {
+                console.warn('[AuthStore] Erro ao persistir user (quota?):', e.message)
+                // Continuar mesmo se falhar a persistência
+            }
 
             return true
         },
 
-        // Guardar perfil completo
+        /**
+         * Guarda o perfil completo do utilizador.
+         * Os dados são persistidos no localStorage com uma chave única por utilizador.
+         * 
+         * @param {Object} profileData - Dados do perfil a guardar
+         * @param {string} [profileData.name] - Nome completo
+         * @param {number} [profileData.age] - Idade
+         * @param {string} [profileData.occupation] - Ocupação profissional
+         * @param {string} [profileData.location] - Localização
+         * @param {string} [profileData.education] - Formação académica
+         * @param {string} [profileData.civilStatus] - Estado civil
+         * @param {string} [profileData.professionalContext] - Contexto profissional
+         * @param {Array<string>} [profileData.skills] - Lista de competências
+         * @param {string} [profileData.aboutMe] - Descrição pessoal
+         * @param {string} [profileData.avatar] - URL ou base64 do avatar
+         * @returns {boolean} True se guardado com sucesso
+         */
         saveProfile(profileData) {
             if (!this.user) return false
 
             this.profile = profileData
 
-            // Guardar perfil no localStorage
+            // Guardar perfil no localStorage com chave única por utilizador
             const profileKey = `userProfile_${this.user.id}`
-            localStorage.setItem(profileKey, JSON.stringify(profileData))
+            
+            try {
+                localStorage.setItem(profileKey, JSON.stringify(profileData))
+            } catch (e) {
+                // Se exceder quota, tentar guardar sem avatar
+                if (e.name === 'QuotaExceededError' || e.code === 22) {
+                    console.warn('[AuthStore] localStorage quota excedida, guardando sem avatar')
+                    const profileWithoutAvatar = { ...profileData, avatar: '' }
+                    try {
+                        localStorage.setItem(profileKey, JSON.stringify(profileWithoutAvatar))
+                    } catch (e2) {
+                        console.error('[AuthStore] Falha ao guardar perfil:', e2)
+                        return false
+                    }
+                } else {
+                    console.error('[AuthStore] Erro ao guardar perfil:', e)
+                    return false
+                }
+            }
 
             // Atualizar dados básicos do utilizador (nome e avatar)
             if (profileData.name || profileData.avatar) {
